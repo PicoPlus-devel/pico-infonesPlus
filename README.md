@@ -19,6 +19,7 @@
 - **NSF Audio Playback** – Play NES music files (`.nsf`) with visual VU-meter overlay. More info on this in the [Playing NSF Audio Files](#playing-nsf-audio-files) section below.
 - **WAV Audio Playback** – WAV (`.wav`) format audio playback in the menu (RP2350 only). More info on this in the [WAV Music Playback in Menu](#wav-music-playback-in-menu-rp2350-only) section below.
 - **Flexible Hardware** – [Compatible with standard DVI/HDMI breakout boards](#possible-configurations), with optional [custom PCB](#pcb-with-raspberry-pi-pico-or-pico-2-and-pimoroni-pico-plus-2) and [3D-printed case](#3d-printed-case-for-pcb)
+- **Fruit Jam Touch Deck** – On the Adafruit Fruit Jam, the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) display can be used instead of a monitor
 - **Multi-Emulator Console** – Can run under [pico-bootLoader](#running-under-pico-bootloader) alongside other emulators and Doom, selectable from an on-screen menu (RP2350 only)
 
 
@@ -114,7 +115,7 @@ You can use it with these RP2040/RP2350 boards and configurations:
   The PSRAM on the board is used instead of flash to load the ROMs from SD.
 
 - [Adafruit Fruit Jam](https://www.adafruit.com/product/6200)
-No additional hardware is required apart from a USB gamepad. Audio is output through the monitor or the included speaker, with the option to connect external speakers and a Wii Classic controller via STEMMA QT. The PSRAM on the board is used instead of flash to load the ROMs from SD.
+No additional hardware is required apart from a USB gamepad. Audio is output through the monitor or the included speaker, with the option to connect external speakers and a Wii Classic controller via STEMMA QT. The PSRAM on the board is used instead of flash to load the ROMs from SD. The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display can be used instead of a monitor, see [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
 
 - [SpotPear HDMI](https://spotpear.com/index/product/detail/id/1207.html)
 See the downloads on the releases page for the correct binary to use with this board.
@@ -253,6 +254,7 @@ Click on the link below for your specific board configuration:
 - [Adafruit Feather RP2040 with DVI (HDMI) Output Port setup](#adafruit-feather-rp2040-with-dvi-hdmi-output-port-setup)
 - [Adafruit Metro RP2350](#adafruit-metro-rp2350)
 - [Adafruit Fruit Jam](#adafruit-fruit-jam)
+  * [Fruit Jam Touch Deck](#fruit-jam-touch-deck)
 - [Waveshare RP2040-PiZero Development Board](#waveshare-rp2040rp2350-pizero-development-board)
   * [3D printed case for this board](#3d-printed-case-for-rp2040rp2350-pizero)
 - [Waveshare RP2350-PiZero Development Board](#waveshare-rp2040rp2350-pizero-development-board)
@@ -730,6 +732,16 @@ Please keep the following in mind:
 
 <img width="800" height="1204" alt="image" src="https://github.com/user-attachments/assets/b72ee649-e166-47c2-a29d-ad0090b9f262" />
 
+### Fruit Jam Touch Deck
+
+The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) is a 320x240 display that plugs onto the Fruit Jam and is used instead of a monitor. There is no HDMI output. Flash [piconesPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/piconesPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2) instead of the Fruit Jam file, in the same way as described above.
+
+- **Screen Mode** in the settings menu offers three views: **Original** shows the game at its original size of 256 pixels wide, **8:7** widens it to 288 pixels, as the 8:7 modes do on HDMI, and **Full width** stretches it across the whole display. SELECT + UP/DOWN cycles the same views. There are no scanlines.
+- Audio is output through the speaker or the headphone jack of the Fruit Jam. **External Audio** and **Display Mode** are not offered.
+- Controllers connect as described above.
+- The touch screen and the buttons of the Touch Deck are not used.
+- The USB-C port of the Fruit Jam appears on a computer as a serial port that carries the emulator's log messages, and in [USB drive mode](#usb-drive-mode) also as a drive.
+
 
 ***
 
@@ -1119,7 +1131,7 @@ running. Not every entry is available on every board or in every situation.
 | Reset game | Reset the running game. In-game only. |
 | Save/Load State | Manage save states. In-game only. |
 | Recently played | Open the list of the [last 20 games you started](#recently-played-games) and restart one of them. Menu only, not available in-game. |
-| Screen Mode | Cycle the screen modes, including the 8:7 pixel aspect ratio modes. |
+| Screen Mode | Cycle the screen modes, including the 8:7 pixel aspect ratio modes. On the [Fruit Jam Touch Deck](#fruit-jam-touch-deck): Original, 8:7 or Full width. |
 | Scanline Type | Simple or LCD style scanlines. HSTX boards only. |
 | NES Palette | The colors the game is drawn with. A description of the palette is shown below the options while this entry is selected. See [Color palettes](#color-palettes). |
 | Framerate Overlay | Show the frames per second on screen, followed by the name of the color palette in use. |
@@ -1166,7 +1178,7 @@ Gamepad buttons:
   - Reset the game
   - Manage save states. Load or save your game state to one of 5 slots plus a quick save slot. Enable auto save/load state on exit/start.
   - Adjust settings and resume your game.
-- SELECT + UP/SELECT + DOWN: switches screen modes, including the 8:7 pixel aspect ratio modes.
+- SELECT + UP/SELECT + DOWN: switches screen modes, including the 8:7 pixel aspect ratio modes. On the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) it cycles Original, 8:7 and Full width.
 - START + Button2: Toggle framerate display. The display also shows the name of the color palette in use.
 - START + LEFT/RIGHT: Select the previous or next [color palette](#color-palettes). Its name is shown at the top of the screen for 3 seconds, or in the framerate display when that is on. On RP2350 boards the choice is saved right away; on RP2040 boards it is saved when you quit the game to the menu.
 - START + DOWN : (quick) Save state. (Quick Save slot)
@@ -1315,6 +1327,8 @@ Behaviour depends on where controllers are connected on your board.
 | Controllers on the console's own USB port | That port is the one connected to the computer, so a USB controller cannot be used while the card is mounted. Press B on a controller in the NES port, or eject the drive on the computer. The console restarts afterwards. |
 | RP2040 boards | As above, and the screen is switched off for as long as the card is mounted. These boards cannot drive the video output while the computer is reading the card. The menu explains this first and lets you go back without mounting anything. |
 
+On the Fruit Jam with the [Touch Deck](#fruit-jam-touch-deck) (HW_CONFIG 19), the USB-C port is also the serial port for log messages. Entering and leaving USB drive mode disconnects and reconnects the port for about a second, as the drive is added to it and removed again.
+
 
 > [!CAUTION]
 > Eject the drive on the computer rather than pressing B. Ejecting makes the computer write out
@@ -1460,6 +1474,7 @@ Options:
      15: Olimex RP2040-PICO-PC with a Pico 2 (rp2350 only)
      17: Pico Computer 3 (PC3): HSTX video, I2S audio, USB hub (rp2350 only)
      18: Waveshare RP2350-PiZero on a PCB designed by Liu Szuping: HSTX video, I2S audio, BlueRetro - PIO USB enabled, -u implied.
+     19: Adafruit Fruit Jam with the Fruit Jam Touch Deck 2.8" (ILI9341 LCD). Console over USB - PIO USB enabled, -u implied.
   -m: Run cmake only, do not build the project
   -e: use the pico-extras based I2S audio driver (default: legacy custom driver)
   -h: display this help

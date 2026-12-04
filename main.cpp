@@ -97,7 +97,7 @@ int8_t g_settings_visibility_nes[MOPT_COUNT] = {
     [MOPT_FONT_COLOR]              = 1,                    // Font Color
     [MOPT_FONT_BACK_COLOR]         = 1,                    // Font Back Color
     [MOPT_FRUITJAM_VUMETER]        = ENABLE_VU_METER,      // VU Meter
-    [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8),     // Fruit Jam Volume Control
+    [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8 || HW_CONFIG == 19), // Fruit Jam Volume Control
     [MOPT_DMG_PALETTE]             = 0,                    // DMG Palette (NES emulator does not use GameBoy palettes)
     [MOPT_BORDER_MODE]             = 0,                    // Border Mode (Super Gameboy style borders not applicable for NES)
     [MOPT_RAPID_FIRE_ON_A]         = 1,                    // Rapid Fire on A
@@ -614,9 +614,11 @@ void InfoNES_PadState(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem)
                     printf("Using DVIAudio\n");
                 }
 
-#else
+#elif !FRENS_LCD
                 settings.flags.useExtAudio = 0;
 #endif
+                // On the LCD (FRENS_LCD) sound always goes to the DAC: there is no HDMI audio to
+                // switch to.
                 //FrensSettings::savesettings();
             }
 #if ENABLE_VU_METER
@@ -1513,7 +1515,7 @@ void __not_in_flash_func(InfoNES_PostDrawLine)(int line)
         int nchars = 0;
         fpsString[nchars++] = '0' + (fps / 10);
         fpsString[nchars++] = '0' + (fps % 10);
-#if HSTX
+#if FRENS_HDMI
         // Append the HSTX auto-resync count so display glitches are visible.
         fpsString[nchars++] = ' ';
         fpsString[nchars++] = 'R';
@@ -1685,7 +1687,7 @@ int main()
     printf("Build date: %s\n", __DATE__);
     printf("Build time: %s\n", __TIME__);
     printf("CPU freq: %d kHz\n", clock_get_hz(clk_sys) / 1000);
-#if HSTX
+#if FRENS_HDMI
     printf("HSTX freq: %d\n", clock_get_hz(clk_hstx) / 1000);
 #endif
     {
