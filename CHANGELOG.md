@@ -25,6 +25,7 @@ See also [PSRAM with a non-Winbond flash chip](https://github.com/PicoPlus-devel
 ## What's new
 
 - **Adafruit Fruit Jam Touch Deck.** The emulator now runs on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor. Choose how the game fills the display with Screen Mode: original size, 8:7 or full width. Sound comes from the speaker or the headphone jack of the Fruit Jam. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-infonesPlus/blob/main/README.md#fruit-jam-touch-deck).
+- **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
 
 # v0.56.1_bl
 
