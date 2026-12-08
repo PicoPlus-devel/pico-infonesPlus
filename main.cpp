@@ -871,18 +871,8 @@ int __not_in_flash_func(InfoNES_GetSoundBufferSize)()
     }
 #endif
 
-#if HSTX
-    // Compute free HDMI Data Island audio packet capacity and convert to samples.
-    int level = hstx_di_queue_get_level();
-    int free_packets = HSTX_AUDIO_DI_HIGH_WATERMARK - level;
-    if (free_packets <= 0)
-        return 0;
-    // Each DI packet carries 4 audio samples; use shift for fast multiply.
-    return free_packets << 2;
-#else
-    // Non-HSTX path: return available ring buffer capacity directly.
-    return dvi_->getAudioRingBuffer().getFullWritableSize();
-#endif
+    // Room in the display's audio (HDMI packets or the PicoDVI ring), in samples.
+    return Frens::Video::audioFreeSamples();
 }
 
 
@@ -934,104 +924,21 @@ void __not_in_flash_func(InfoNES_SoundOutput)(int samples, BYTE *wave1, BYTE *wa
     static int32_t dc_r = 0;
     constexpr int DC_FILTER_SHIFT = 10;
 
-#if !HSTX
-#if EXT_AUDIO_IS_ENABLED
-    if (settings.flags.useExtAudio)
+    // The next sample of the six channels after the DC blocker. It also goes to the
+    // sound recorder and the VU meter.
+    auto mix = [&](int &out_l, int &out_r) __attribute__((always_inline))
     {
-        for (int i = 0; i < samples; ++i)
-        {
-            int w1 = wave1[i];
-            int w2 = wave2[i];
-            int w3 = wave3[i];
-            int w4 = wave4[i];
-            int w5 = wave5[i];
-            int w6 = wave6 ? wave6[i] : 0;
-
-            int raw_l = w1 * 6 + w2 * 3 + w3 * 5 + w4 * 51 + w5 * 80 + w6 * 18;
-            int raw_r = w1 * 6 + w2 * 3 + w3 * 5 + w4 * 51 + w5 * 80 + w6 * 18;
-
-            dc_l += (raw_l - dc_l) >> DC_FILTER_SHIFT;
-            dc_r += (raw_r - dc_r) >> DC_FILTER_SHIFT;
-
-            int out_l = (raw_l - dc_l) * 2;
-            int out_r = (raw_r - dc_r) * 2;
-#if PICO_RP2350
-            recordSampleToSoundRecorder(out_l, out_r);
-#endif
-            EXT_AUDIO_ENQUEUE_SAMPLE((int16_t)out_l, (int16_t)out_r);
-#if ENABLE_VU_METER
-            if (settings.flags.enableVUMeter)
-            {
-                addSampleToVUMeter(out_l);
-            }
-#endif
-        }
-        return;
-    }
-#endif
-    while (samples)
-    {
-        auto &ring = dvi_->getAudioRingBuffer();
-        auto n = std::min<int>(samples, ring.getWritableSize());
-        if (!n)
-        {
-            return;
-        }
-
-        auto p = ring.getWritePointer();
-
-        int ct = n;
-        while (ct--)
-        {
-            int w1 = *wave1++;
-            int w2 = *wave2++;
-            int w3 = *wave3++;
-            int w4 = *wave4++;
-            int w5 = *wave5++;
-            int w6 = wave6 ? *wave6++ : 0;
-
-            int raw_l = w1 * 6 + w2 * 3 + w3 * 5 + w4 * 51 + w5 * 80 + w6 * 18;
-            int raw_r = w1 * 6 + w2 * 3 + w3 * 5 + w4 * 51 + w5 * 80 + w6 * 18;
-
-            dc_l += (raw_l - dc_l) >> DC_FILTER_SHIFT;
-            dc_r += (raw_r - dc_r) >> DC_FILTER_SHIFT;
-
-            int out_l = (raw_l - dc_l) * 2;
-            int out_r = (raw_r - dc_r) * 2;
-#if PICO_RP2350
-            recordSampleToSoundRecorder(out_l, out_r);
-#endif
-            int l = apply_dvi_gain_i32(out_l);
-            int r = apply_dvi_gain_i32(out_r);
-            *p++ = {static_cast<short>(l), static_cast<short>(r)};
-#if ENABLE_VU_METER
-            if (settings.flags.enableVUMeter)
-            {
-                addSampleToVUMeter(out_l);
-            }
-#endif
-        }
-
-        ring.advanceWritePointer(n);
-        samples -= n;
-    }
-#else
-#if EXT_AUDIO_IS_ENABLED
-    bool audioJackConnected = Frens::isHeadPhoneJackConnected();
-#endif
-    for (int i = 0; i < samples; ++i)
-    {
-        int w1 = wave1[i];
-        int w2 = wave2[i];
-        int w3 = wave3[i];
-        int w4 = wave4[i];
-        int w5 = wave5[i];
-          /* w6: expansion audio
-                - VRC6 (Konami Mapper 24)
-                - Famicom Disk System (Mapper 20)
-                - Sunsoft 5B (Mapper 69)
-                - null when no expansion cart is loaded. */
-        int w6 = wave6 ? wave6[i] : 0;
+        int w1 = *wave1++;
+        int w2 = *wave2++;
+        int w3 = *wave3++;
+        int w4 = *wave4++;
+        int w5 = *wave5++;
+        /* w6: expansion audio
+              - VRC6 (Konami Mapper 24)
+              - Famicom Disk System (Mapper 20)
+              - Sunsoft 5B (Mapper 69)
+              - null when no expansion cart is loaded. */
+        int w6 = wave6 ? *wave6++ : 0;
 
         int raw_l = w1 * 6 + w2 * 3 + w3 * 5 + w4 * 51 + w5 * 80 + w6 * 18;
         int raw_r = w1 * 6 + w2 * 3 + w3 * 5 + w4 * 51 + w5 * 80 + w6 * 18;
@@ -1039,32 +946,46 @@ void __not_in_flash_func(InfoNES_SoundOutput)(int samples, BYTE *wave1, BYTE *wa
         dc_l += (raw_l - dc_l) >> DC_FILTER_SHIFT;
         dc_r += (raw_r - dc_r) >> DC_FILTER_SHIFT;
 
-        int out_l = (raw_l - dc_l) * 2;
-        int out_r = (raw_r - dc_r) * 2;
-
-    #if PICO_RP2350
+        out_l = (raw_l - dc_l) * 2;
+        out_r = (raw_r - dc_r) * 2;
+#if PICO_RP2350
         recordSampleToSoundRecorder(out_l, out_r);
-    #endif
-    #if ENABLE_VU_METER
+#endif
+#if ENABLE_VU_METER
         if (settings.flags.enableVUMeter)
         {
             addSampleToVUMeter(out_l);
         }
-    #endif
+#endif
+    };
 
-    #if EXT_AUDIO_IS_ENABLED
-        if (settings.flags.useExtAudio || audioJackConnected)
+#if EXT_AUDIO_IS_ENABLED
+    // I2S when chosen in the settings; on HDMI and the LCD also while headphones are in.
+#if FRENS_VIDEO_PICODVI
+    const bool toI2S = settings.flags.useExtAudio;
+#else
+    const bool audioJackConnected = Frens::isHeadPhoneJackConnected();
+    const bool toI2S = settings.flags.useExtAudio || audioJackConnected;
+#endif
+    if (toI2S)
+    {
+        while (samples-- > 0)
         {
-            EXT_AUDIO_ENQUEUE_SAMPLE((int16_t)out_l, (int16_t)out_r);
-            continue;
+            int l, r;
+            mix(l, r);
+            EXT_AUDIO_ENQUEUE_SAMPLE((int16_t)l, (int16_t)r);
         }
-    #endif
-
-        int gl = apply_dvi_gain_i32(out_l);
-        int gr = apply_dvi_gain_i32(out_r);
-        hstx_push_audio_sample(gl, gr);
+        return;
     }
 #endif
+    // Otherwise the display's audio: HDMI, or the PicoDVI ring (stops when that is full).
+    Frens::Video::audioWrite(samples, [&](int &l, int &r) __attribute__((always_inline))
+    {
+        int out_l, out_r;
+        mix(out_l, out_r);
+        l = apply_dvi_gain_i32(out_l);
+        r = apply_dvi_gain_i32(out_r);
+    });
 }
 
 extern WORD PC;
@@ -1142,12 +1063,7 @@ int InfoNES_LoadFrame()
 #if NES_PIN_CLK != -1
     nespad_read_start();
 #endif
-    auto count =
-#if !HSTX
-        dvi_->getFrameCounter();
-#else
-        hstx_getframecounter();
-#endif
+    auto count = Frens::Video::frameCount();
     long onOff = hw_divider_s32_quotient_inlined(count, 60) & 1;
     Frens::blinkLed(onOff);
 #if NES_PIN_CLK != -1
@@ -1253,12 +1169,8 @@ int InfoNES_LoadFrame()
 
 namespace
 {
-#if !HSTX
-    dvi::DVI::LineBuffer *currentLineBuffer_{};
-    WORD *currentLineBuf{nullptr};
-#else
-    WORD *currentLineBuffer_{nullptr};
-#endif
+    // The line InfoNES draws into, from InfoNES_PreDrawLine to InfoNES_PostDrawLine.
+    Frens::Video::Line currentLine_{};
 }
 #if !HSTX
 void __not_in_flash_func(drawWorkMeterUnit)(int timing,
@@ -1267,26 +1179,26 @@ void __not_in_flash_func(drawWorkMeterUnit)(int timing,
 {
     if (timing >= 0 && timing < 640)
     {
-        auto p = currentLineBuffer_->data();
+        auto p = currentLine_.lb->data();
         p[timing] = tag; // tag = color
     }
 }
 
 void __not_in_flash_func(drawWorkMeter)(int line)
 {
-    if (!currentLineBuffer_)
+    if (!currentLine_.lb)
     {
         return;
     }
 
-    memset(currentLineBuffer_->data(), 0, 64);
-    memset(&currentLineBuffer_->data()[320 - 32], 0, 64);
-    (*currentLineBuffer_)[160] = 0;
+    memset(currentLine_.lb->data(), 0, 64);
+    memset(&currentLine_.lb->data()[320 - 32], 0, 64);
+    (*currentLine_.lb)[160] = 0;
     if (line == 4)
     {
         for (int i = 1; i < 10; ++i)
         {
-            (*currentLineBuffer_)[16 * i] = 31;
+            (*currentLine_.lb)[16 * i] = 31;
         }
     }
 
@@ -1430,48 +1342,17 @@ static void nsfRenderLine(WORD *buf, int line)
 
 void __not_in_flash_func(InfoNES_PreDrawLine)(int line)
 {
-#if !HSTX
-
-    WORD *buff;
-// b.size --> 640
-// printf("Pre Draw%d\n", b->size());
-// WORD = 2 bytes
-// b->size = 640
-// printf("%d\n", b->size());
-#if FRAMEBUFFERISPOSSIBLE
-    if (Frens::isFrameBufferUsed())
-    {
-        currentLineBuf = &Frens::framebuffer[line * 320];
-        InfoNES_SetLineBuffer(currentLineBuf + 32, 320);
-    }
-    else
-    {
-#endif
-        util::WorkMeterMark(0xaaaa);
-        auto b = dvi_->getLineBuffer();
-        util::WorkMeterMark(0x5555);
-        InfoNES_SetLineBuffer(b->data() + 32, b->size());
-        currentLineBuffer_ = b;
-#if FRAMEBUFFERISPOSSIBLE
-    }
-#endif
-    //    (*b)[319] = line + dvi_->getFrameCounter();
-
-#else
-    currentLineBuffer_ = hstx_getlineFromFramebuffer(line);
-    InfoNES_SetLineBuffer(currentLineBuffer_ + 32, 640);
-
-#endif
+    util::WorkMeterMark(0xaaaa); // the work meter: debug builds only
+    Frens::Video::lineBegin(currentLine_, line);
+    util::WorkMeterMark(0x5555);
+    // The 256-pixel NES picture starts 32 pixels into the 320-pixel line.
+    InfoNES_SetLineBuffer(currentLine_.px + 32, SCREENWIDTH - 32);
 }
 
 // The current line buffer, x pixels in. The overlays below draw into it.
 static inline WORD *__not_in_flash_func(overlayLine)(int x)
 {
-#if !HSTX
-    return (currentLineBuf == nullptr ? currentLineBuffer_->data() : currentLineBuf) + x;
-#else
-    return currentLineBuffer_ + x;
-#endif
+    return currentLine_.px + x;
 }
 
 // Draws one character's row of the 8x8 font (bit 0 is the leftmost pixel),
@@ -1499,12 +1380,7 @@ void __not_in_flash_func(InfoNES_PostDrawLine)(int line)
     /* NSF mode: overwrite scanline with VU meter UI */
     if (IsNSF)
     {
-        WORD *buf =
-#if !HSTX
-            currentLineBuf == nullptr ? currentLineBuffer_->data() : currentLineBuf;
-#else
-            currentLineBuffer_;
-#endif
+        WORD *buf = currentLine_.px;
         nsfRenderLine(buf, line);
     }
 
@@ -1567,12 +1443,7 @@ void __not_in_flash_func(InfoNES_PostDrawLine)(int line)
     // out where the gun is pointed. Diagnostics only, never while playing.
     if (line >= 16 && line < 24)
     {
-        WORD *zapBuffer =
-#if !HSTX
-            currentLineBuf == nullptr ? currentLineBuffer_->data() + 32 : currentLineBuf + 32;
-#else
-            currentLineBuffer_ + 32;
-#endif
+        WORD *zapBuffer = currentLine_.px + 32;
         WORD fgc = NesPalette[48];
         WORD bgc = NesPalette[15];
         int rowInChar = line % 8;
@@ -1595,12 +1466,7 @@ void __not_in_flash_func(InfoNES_PostDrawLine)(int line)
     // Display-lag measurement takes over the picture entirely: flat black or a
     // single flat white frame, so the only thing the gun can see is the flash.
     {
-        WORD *mbuf =
-#if !HSTX
-            currentLineBuf == nullptr ? currentLineBuffer_->data() : currentLineBuf;
-#else
-            currentLineBuffer_;
-#endif
+        WORD *mbuf = currentLine_.px;
         WORD c = zapperMeasureIsWhite() ? NesPalette[48] : NesPalette[15];
         for (int x = 32; x < 32 + 256; x++)
             mbuf[x] = c;
@@ -1608,18 +1474,7 @@ void __not_in_flash_func(InfoNES_PostDrawLine)(int line)
     }
 #endif
 
-#if !HSTX
-#if FRAMEBUFFERISPOSSIBLE
-    if (!Frens::isFrameBufferUsed())
-    {
-#endif
-        assert(currentLineBuffer_);
-        dvi_->setLineBuffer(line, currentLineBuffer_);
-        currentLineBuffer_ = nullptr;
-#if FRAMEBUFFERISPOSSIBLE
-    }
-#endif
-#endif
+    Frens::Video::lineEnd(currentLine_, line);
 }
 
 bool loadAndReset()
@@ -1832,14 +1687,12 @@ int main()
             // queue is hardware-locked to the DVI 60 Hz scanline rate, so
             // pacing the emulator at 50 Hz starves the queue (flicker) and
             // the audio ring buffer (silence). Force NTSC there.
-#if !HSTX
-            if (region != INFONES_REGION_NTSC && !Frens::isFrameBufferUsed())
+            if (region != INFONES_REGION_NTSC && !Frens::Video::fbActive())
             {
                 printf("%s not supported in line-streaming mode (no framebuffer); running as NTSC.\n", regionName);
                 region = INFONES_REGION_NTSC;
                 regionName = regionNames[0];
             }
-#endif
             printf("Region: %s\n", regionName);
             // After a non-PSRAM reboot the monitor needs time to sync with the
             // fresh HDMI signal.  Without a delay the FDS BIOS intro animation
