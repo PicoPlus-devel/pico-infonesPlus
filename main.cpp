@@ -12,6 +12,7 @@
 #include "ff.h"
 #include "tusb.h"
 #include "gamepad.h"
+#include "gpio_gamepad.h"
 #include "rom_selector.h"
 #include "menu.h"
 #include "nespad.h"
@@ -449,6 +450,7 @@ void InfoNES_PadState(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem)
                                        : wiipad_raw_cached;
 #endif
 
+    const uint32_t localButtons = io::readGpioGamePad();
     bool usbConnected = false;
     for (int i = 0; i < 2; ++i)
     {
@@ -458,14 +460,15 @@ void InfoNES_PadState(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem)
         {
             usbConnected = gp.isConnected();
         }
-        int v = (gp.buttons & io::GamePadState::Button::LEFT ? LEFT : 0) |
-                (gp.buttons & io::GamePadState::Button::RIGHT ? RIGHT : 0) |
-                (gp.buttons & io::GamePadState::Button::UP ? UP : 0) |
-                (gp.buttons & io::GamePadState::Button::DOWN ? DOWN : 0) |
-                (gp.buttons & io::GamePadState::Button::A ? A : 0) |
-                (gp.buttons & io::GamePadState::Button::B ? B : 0) |
-                (gp.buttons & io::GamePadState::Button::SELECT ? SELECT : 0) |
-                (gp.buttons & io::GamePadState::Button::START ? START : 0) |
+        const uint32_t buttons = gp.buttons | (i == 0 ? localButtons : 0);
+        int v = (buttons & io::GamePadState::Button::LEFT ? LEFT : 0) |
+                (buttons & io::GamePadState::Button::RIGHT ? RIGHT : 0) |
+                (buttons & io::GamePadState::Button::UP ? UP : 0) |
+                (buttons & io::GamePadState::Button::DOWN ? DOWN : 0) |
+                (buttons & io::GamePadState::Button::A ? A : 0) |
+                (buttons & io::GamePadState::Button::B ? B : 0) |
+                (buttons & io::GamePadState::Button::SELECT ? SELECT : 0) |
+                (buttons & io::GamePadState::Button::START ? START : 0) |
                 0;
         // g: what the game sees. Button::B and Button::Y are the bottom and left
         // button of the pads that set snesFaceButtons.
@@ -473,6 +476,8 @@ void InfoNES_PadState(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem)
         if (snesLayout && gp.snesFaceButtons)
         {
             g = (v & ~(A | B)) |
+                ((i == 0 && (localButtons & io::GamePadState::Button::A)) ? A : 0) |
+                ((i == 0 && (localButtons & io::GamePadState::Button::B)) ? B : 0) |
                 (gp.buttons & io::GamePadState::Button::B ? A : 0) |
                 (gp.buttons & io::GamePadState::Button::Y ? B : 0);
         }

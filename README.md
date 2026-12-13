@@ -127,6 +127,8 @@ See the downloads on the releases page for the correct binary to use with these 
 
 - [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3) (PC3), an RP2350B board with HDMI, an audio jack, a USB hub, PSRAM and an I/O header for NES or SNES controllers. See [Pico Computer 3](#pico-computer-3).
 
+- The [PicoPocket and PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) handhelds (Raspberry Pi Pico 2 versions), with their own display, buttons and speaker. See [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale).
+
 [See below to see how to set up your specific configuration.](#setup)
 
 
@@ -267,6 +269,7 @@ Click on the link below for your specific board configuration:
   * [PCB with WaveShare RP2350 USB A](#pcb-with-waveshare-rp2350-usb-a)
 - [Olimex RP2040-PICO-PC with a Pico 2](#olimex-rp2040-pico-pc)
 - [Pico Computer 3](#pico-computer-3)
+- [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale)
 - (Discontinued) [Raspberry Pi Pico or Pico 2, setup for Pimoroni Pico DV Demo Base](#raspberry-pi-pico-or-pico-2-setup-for-pimoroni-pico-dv-demo-base)
 
 The SpotPear HDMI board and the Murmulator M1/M2 boards are supported as well, but have no setup section here. Flash `piconesPlus_SpotpearHDMI_pico_arm.uf2` / `piconesPlus_SpotpearHDMI_pico2_arm.uf2`, or `piconesPlus_MurmulatorM1_pico_arm.uf2` / `piconesPlus_MurmulatorM1_pico2_arm.uf2` / `piconesPlus_MurmulatorM2_arm.uf2` from the [releases page](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest) and wire the board according to its own documentation.
@@ -1052,6 +1055,18 @@ Flash **[piconesPlus_PicoComputer3_arm.uf2](https://github.com/PicoPlus-devel/pi
 - **LED:** the heartbeat LED on GPIO 25 is used when jumper H5 is set to 1-2.
 
 Support for this board was contributed by [javavi](https://github.com/javavi).
+
+## PicoPocket and PicoPocket Royale
+
+The [PicoPocket and PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) are handhelds by Megazoid's Hut, built around a Raspberry Pi Pico 2. They have a 320x240 display, a D-pad, four buttons, a speaker and a microSD card slot. Both use the same file: [piconesPlus_PicoPocket_arm.uf2](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/piconesPlus_PicoPocket_arm.uf2). Only the Pico 2 (RP2350) versions of the handhelds are supported.
+
+- **Controls:** the D-pad, A and B are the controller of player 1. X is START and Y is SELECT, so Y + X opens the settings menu.
+- **Colors:** the display of the PicoPocket (2 inch) needs its colors inverted, the display of the PicoPocket Royale (2.8 inch) does not. Colors are not inverted by default. If the picture looks like a photographic negative, set **Invert Colors** in the settings menu to ON. The choice is stored in `/lcd.txt` on the SD card and applies to every emulator and to [pico-bootLoader](#running-under-pico-bootloader). The file can also be written on a computer: the line `INVERT=1` inverts the colors, `INVERT=0` does not.
+- **Screen Mode** offers the same views as on the [Fruit Jam Touch Deck](#fruit-jam-touch-deck): Original, 8:7 and Full width.
+- **Sound:** through the speaker, and on the PicoPocket Royale also through the headphone jack, at a fixed level. There is no volume setting.
+- **No PSRAM:** games are copied from the SD card into flash memory before they start, as on other boards without PSRAM.
+
+Support for these handhelds was contributed by Gavin Knight ([DynaMight1124](https://github.com/DynaMight1124)).
 
 ***
 
