@@ -98,7 +98,7 @@ int8_t g_settings_visibility_nes[MOPT_COUNT] = {
     [MOPT_FONT_COLOR]              = 1,                    // Font Color
     [MOPT_FONT_BACK_COLOR]         = 1,                    // Font Back Color
     [MOPT_FRUITJAM_VUMETER]        = ENABLE_VU_METER,      // VU Meter
-    [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8 || HW_CONFIG == 19), // Fruit Jam Volume Control
+    [MOPT_VOLUME_CONTROL]          = FRENS_VOLUME_CONTROL, // Volume (DAC or PWM output)
     [MOPT_DMG_PALETTE]             = 0,                    // DMG Palette (NES emulator does not use GameBoy palettes)
     [MOPT_BORDER_MODE]             = 0,                    // Border Mode (Super Gameboy style borders not applicable for NES)
     [MOPT_RAPID_FIRE_ON_A]         = 1,                    // Rapid Fire on A
@@ -1642,7 +1642,7 @@ int main()
         paletteMessageRequested = true; // name the palette in use as the game starts
         printf("NES palette: %s\n", NesPaletteNames[settings.flags.nesPalette]);
         //EXT_AUDIO_MUTE_INTERNAL_SPEAKER(settings.flags.fruitJamEnableInternalSpeaker == 0);
-        EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
+        Frens::setVolume(settings.volumeLevel);
         *ErrorMessage = 0;
         if (!Frens::isPsramEnabled())
         {

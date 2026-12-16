@@ -1018,7 +1018,7 @@ The [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2
 
 Flash **[piconesPlus_OlimexPicoPC_arm.uf2](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/piconesPlus_OlimexPicoPC_arm.uf2)** from the [releases page](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest).
 
-- **Sound:** through HDMI and the audio jack at the same time.
+- **Sound:** through HDMI and the audio jack at the same time. *Volume* in the settings menu sets the level of the audio jack.
 - **Controllers:** a USB controller or USB keyboard on the USB-A port. A NES or SNES controller can be connected to the UEXT connector: clock on GPIO 5, latch on GPIO 9 and data on GPIO 20. There is no second controller port, no Wii Classic controller support and no NES Zapper support.
 - **PSRAM:** the board has room for an optional PSRAM chip (chip select on GPIO 8). Without it, a game is written to flash before it starts. The **Overclock** setting is only offered with PSRAM fitted.
 - **Pico 2 W:** there is no Pico 2 W binary. On a Pico 2 W, GPIO 23, which this build uses to reduce noise on the audio jack, is connected to the wireless chip.
@@ -1068,7 +1068,7 @@ The [PicoPocket](https://github.com/Megazoids-Hut/PicoPocket) and the [PicoPocke
 - **Controls:** the D-pad, A and B are the controller of player 1. X is START and Y is SELECT, so Y + X opens the settings menu.
 - **Colors:** the display of the PicoPocket (2 inch) needs its colors inverted, the display of the PicoPocket Royale (2.8 inch) does not. Colors are not inverted by default. If the picture looks like a photographic negative, set **Invert Colors** in the settings menu to ON. The choice is stored in `/lcd.txt` on the SD card and applies to every emulator and to [pico-bootLoader](#running-under-pico-bootloader). The file can also be written on a computer: the line `INVERT=1` inverts the colors, `INVERT=0` does not.
 - **Screen Mode** offers the same views as on the [Fruit Jam Touch Deck](#fruit-jam-touch-deck): Original, 8:7 and Full width.
-- **Sound:** through the speaker, and on the PicoPocket Royale also through the headphone jack, at a fixed level. There is no volume setting.
+- **Sound:** through the speaker, and on the PicoPocket Royale also through the headphone jack. *Volume* in the settings menu sets the level.
 - **No PSRAM:** games are copied from the SD card into flash memory before they start, as on other boards without PSRAM.
 
 Support for these handhelds was contributed by Gavin Knight ([DynaMight1124](https://github.com/DynaMight1124)).
@@ -1160,7 +1160,8 @@ running. Not every entry is available on every board or in every situation.
 | Display Mode | HDMI or DVI output. HSTX boards only. |
 | External Audio | Route audio to the I2S/line-out output instead of HDMI. Selecting DVI as Display Mode enables this automatically, because DVI carries no audio. |
 | Menu Font Color / Menu Font Back Color | Menu colours (0-63). |
-| Fruit Jam VU Meter / Fruit Jam Volume Control | Fruit Jam only. |
+| Fruit Jam VU Meter | Fruit Jam only. |
+| Volume | Volume of the speaker or audio jack (-63 to +23 dB). A short tune plays while it is selected. Fruit Jam, Olimex RP2040-PICO-PC and PicoPocket. |
 | Button Layout | The buttons a game uses as NES B and A. **NES** (default): Button1 and Button2. **SNES**: on a controller with four face buttons, the left and the bottom button: Y and B on a SNES controller, X and A on XInput, Square and Cross on DualShock/DualSense, y and b on a Wii Classic controller. The menu and the button combinations are not affected. NES and Genesis controllers keep their buttons. A NES Classic controller on the Wii port cannot be told apart from a Wii Classic controller; use **NES** with it. |
 | Rapid Fire on A / Rapid Fire on B | Enable rapid fire per button. |
 | FDS Auto Swap Disk side | Swap the disk side automatically when the game asks for it. Off by default. FDS games only. |
@@ -1209,7 +1210,7 @@ Gamepad buttons:
 - **Pimoroni Pico DV Demo Base and Murmulator only**: SELECT + LEFT: Switch audio output to the connected speakers on the line-out jack. The speaker setting will be remembered when the emulator is restarted. Not available on boards that output audio over HDMI.
 - **Fruit Jam Only** 
   - pushbutton 2 (on board) or SELECT + RIGHT: Toggles the VU meter on or off. (NeoPixel LEDs light up in sync with the music rhythm)
-  - The volume of the built-in speaker and the external audio jack is set with **Fruit Jam Volume Control** in the settings menu.
+  - The volume of the built-in speaker and the external audio jack is set with **Volume** in the settings menu, as on the Olimex RP2040-PICO-PC and the PicoPocket.
 - **RP2350 with PSRAM only**: Record about 30 seconds of audio by pressing START to pause the game and then START + Button1. Audio is recorded to **/soundrecorder.wav** on the SD card.
 - **Genesis Mini Controller**: When using a Genesis Mini controller with 3 buttons, press C for SELECT. On 8-button Genesis controllers, press MODE for SELECT.
 - **USB keyboard**: When using a USB keyboard
