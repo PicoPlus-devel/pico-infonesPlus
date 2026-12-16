@@ -1080,10 +1080,21 @@ int InfoNES_LoadFrame()
     // Frame rate calculation
     if (settings.flags.displayFrameRate)
     {
-        // calculate fps and round to nearest value (instead of truncating/floor)
-        uint32_t tick_us = Frens::time_us() - start_tick_us;
-        fps = (1000000 - 1) / tick_us + 1;
-        start_tick_us = Frens::time_us();
+        // 1-second windowed average, as pico-pcePlus does. A per-frame value jitters by one around
+        // 60 where frames are paced by lines rather than by a vsync (the RP2040 LCDs), and on the
+        // Pico-Eval-Board, which shows the even rows of one frame and the odd rows of the next, the
+        // two values then mix into an unreadable digit.
+        static uint32_t fpsFrames = 0;
+        fpsFrames++;
+        const uint32_t elapsed_us = Frens::time_us() - start_tick_us;
+        if (elapsed_us >= 1000000)
+        {
+            fps = (uint32_t)((fpsFrames * 1000000ull + elapsed_us / 2) / elapsed_us);
+            if (fps > 99)
+                fps = 99; // two digits
+            fpsFrames = 0;
+            start_tick_us = Frens::time_us();
+        }
     }
 
 #if !HSTX
@@ -1182,28 +1193,30 @@ void __not_in_flash_func(drawWorkMeterUnit)(int timing,
                                             [[maybe_unused]] int span,
                                             uint32_t tag)
 {
-    if (timing >= 0 && timing < 640)
+    // a PicoDVI line buffer is 640 entries, an LCD line 320 pixels
+    constexpr int kMeterWidth = FRENS_LCD_LINES ? SCREENWIDTH : 640;
+    if (timing >= 0 && timing < kMeterWidth)
     {
-        auto p = currentLine_.lb->data();
+        auto p = currentLine_.px;
         p[timing] = tag; // tag = color
     }
 }
 
 void __not_in_flash_func(drawWorkMeter)(int line)
 {
-    if (!currentLine_.lb)
+    if (!currentLine_.px)
     {
         return;
     }
 
-    memset(currentLine_.lb->data(), 0, 64);
-    memset(&currentLine_.lb->data()[320 - 32], 0, 64);
-    (*currentLine_.lb)[160] = 0;
+    memset(currentLine_.px, 0, 64);
+    memset(&currentLine_.px[320 - 32], 0, 64);
+    currentLine_.px[160] = 0;
     if (line == 4)
     {
         for (int i = 1; i < 10; ++i)
         {
-            (*currentLine_.lb)[16 * i] = 31;
+            currentLine_.px[16 * i] = 31;
         }
     }
 

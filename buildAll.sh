@@ -21,7 +21,7 @@ if [ ! -d $PICO_SDK_PATH/toolchain/RISCV_RPI_2_0_0_2/bin ] ; then
 	exit 1
 fi
 # build for Pico
-HWCONFIGS="1 2 3 4 6 10 12"
+HWCONFIGS="1 2 3 4 6 10 12 20 21"
 for HWCONFIG in $HWCONFIGS
 do	
 	./bld.sh -c $HWCONFIG || exit 1
