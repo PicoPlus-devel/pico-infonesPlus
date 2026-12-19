@@ -127,7 +127,7 @@ See the downloads on the releases page for the correct binary to use with these 
 
 - [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3) (PC3), an RP2350B board with HDMI, an audio jack, a USB hub, PSRAM and an I/O header for NES or SNES controllers. See [Pico Computer 3](#pico-computer-3).
 
-- The [PicoPocket](https://github.com/Megazoids-Hut/PicoPocket) and [PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) handhelds (Raspberry Pi Pico 2 versions; Pico versions coming soon), with their own display, buttons and speaker. See [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale).
+- The [PicoPocket](https://github.com/Megazoids-Hut/PicoPocket) and [PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) handhelds, with a Raspberry Pi Pico 2 or a Raspberry Pi Pico, with their own display, buttons and speaker. See [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale).
 
 [See below to see how to set up your specific configuration.](#setup)
 
@@ -1063,9 +1063,9 @@ Support for this board was contributed by [javavi](https://github.com/javavi).
 | <img src="assets/PicoPocket.jpg" height="320" alt="A PicoPocket handheld"> | <img src="assets/PicoPocketRoyale.jpg" height="320" alt="A PicoPocket Royale with the pico-infonesPlus menu on its display"> |
 | Photo: [Megazoid](https://github.com/Megazoids-Hut) | Photo: [Gavin Knight](https://github.com/DynaMight1124) |
 
-The [PicoPocket](https://github.com/Megazoids-Hut/PicoPocket) and the [PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) are handhelds by Megazoid's Hut, built around a Raspberry Pi Pico or Pico 2. They have a 320x240 display, a D-pad, four buttons, a speaker and a microSD card slot. The PicoPocket is also described on [Hackster.io](https://www.hackster.io/megazoid/picopocket-cb00f7). Both use the same file: [piconesPlus_PicoPocket_arm.uf2](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/piconesPlus_PicoPocket_arm.uf2). This file is for the Pico 2 (RP2350) versions of the handhelds. Support for the Pico (RP2040) versions is coming soon.
+The [PicoPocket](https://github.com/Megazoids-Hut/PicoPocket) and the [PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) are handhelds by Megazoid's Hut, built around a Raspberry Pi Pico or Pico 2. They have a 320x240 display, a D-pad, four buttons, a speaker and a microSD card slot. The PicoPocket is also described on [Hackster.io](https://www.hackster.io/megazoid/picopocket-cb00f7). The file depends on the board inside the handheld, not on the model: [piconesPlus_PicoPocket_arm.uf2](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/piconesPlus_PicoPocket_arm.uf2) for a Pico 2 (RP2350), or [piconesPlus_PicoPocketRP2040_arm.uf2](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/piconesPlus_PicoPocketRP2040_arm.uf2) for a Pico (RP2040).
 
-- **Controls:** the D-pad, A and B are the controller of player 1. X is START and Y is SELECT, so Y + X opens the settings menu.
+- **Controls:** the D-pad, A and B are the controller of player 1. X (top left) is SELECT and Y (top right) is START, so X + Y opens the settings menu.
 - **Colors:** the display of the PicoPocket (2 inch) needs its colors inverted, the display of the PicoPocket Royale (2.8 inch) does not. Colors are not inverted by default. If the picture looks like a photographic negative, set **Invert Colors** in the settings menu to ON. The choice is stored in `/lcd.txt` on the SD card and applies to every emulator and to [pico-bootLoader](#running-under-pico-bootloader). The file can also be written on a computer: the line `INVERT=1` inverts the colors, `INVERT=0` does not.
 - **Screen Mode** offers the same views as on the [Fruit Jam Touch Deck](#fruit-jam-touch-deck): Original, 8:7 and Full width.
 - **Sound:** through the speaker, and on the PicoPocket Royale also through the headphone jack. *Volume* in the settings menu sets the level.
