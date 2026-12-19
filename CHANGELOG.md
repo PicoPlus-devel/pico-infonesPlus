@@ -30,23 +30,11 @@ See also [PSRAM with a non-Winbond flash chip](https://github.com/PicoPlus-devel
 - **PicoPocket and PicoPocket Royale.** The emulator now runs on these handhelds, with a Raspberry Pi Pico 2 or a Raspberry Pi Pico, using their own display, buttons and speaker. If the colors look wrong, switch on Invert Colors in the settings menu. See [PicoPocket and PicoPocket Royale](https://github.com/PicoPlus-devel/pico-infonesPlus/blob/main/README.md#picopocket-and-picopocket-royale).
 - **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
 - **Volume.** *Fruit Jam Volume Control* in the settings menu is now called *Volume* and also sets the level of the PicoPocket handhelds and the audio jack of the Olimex RP2040-PICO-PC. A short tune plays while it is selected, so you can hear the level.
+- Includes the changes of v0.56.1_bl (see [HISTORY.md](https://github.com/PicoPlus-devel/pico-infonesPlus/blob/main/HISTORY.md)), which so far were only in pico-bootLoader's SD-card archive.
 
 ## Fixes
 
 - **Boards with a Raspberry Pi Pico (RP2040):** a fault in the video output could make the picture freeze. It was found in the Game Boy emulator, which uses the same video code.
-
-# v0.56.1_bl
-
-This version is built for [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader) only, and is included in its SD-card archive. It has no release of its own: without pico-bootLoader, keep using v0.56.1.
-
-## New
-
-- **Attract mode.** pico-bootLoader's new attract mode can now start the emulator with a random game from `/roms/NES`. Press any button to play that game yourself.
-
-## Changes
-
-- Built with Pico SDK 2.3.1. This leaves a little more memory free for games, about 0.4 KB.
-- On boards with HSTX video and no PSRAM, a progress bar is now shown while a game is written to flash, instead of a blank screen.
 
 # v0.56.1
 
@@ -61,21 +49,6 @@ This version is built for [pico-bootLoader](https://github.com/PicoPlus-devel/pi
 ## Changes
 
 - **Pico Computer 3** (updated 15 November 2026): the NES and SNES controllers and the NES Zapper on the I/O header moved to other pins. See [Pico Computer 3](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3) for the new pins, and download `piconesPlus_PicoComputer3_arm.uf2` again.
-
-# v0.56
-
-## New
-
-- Support for the [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3): HDMI, sound through HDMI or the audio jack, USB controllers, PSRAM, and NES or SNES controllers, a NES Zapper and a Wii Classic controller on the I/O header. The pin assignment may still change. See [Pico Computer 3](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3). Thanks to javavi.
-
-## Changes
-
-- NES and SNES controllers on the controller ports are now read with the same timing as a real console, on all boards. Thanks to javavi.
-- Under pico-bootLoader, the settings menu entry that goes back to the bootloader is now called **Return to boot loader**.
-
-## Fixes
-
-- Boards with HSTX video: with **Display Mode** set to DVI, the picture could randomly drop out.
 
 # previous changes
 
@@ -245,33 +218,3 @@ Extract the zip file to the root folder of the SD card. Select a game in the men
   - PicoNES v2.8, SNES controller ports: [pico_nesPCB_v2.8_SNES_PORTS.zip](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/pico_nesPCB_v2.8_SNES_PORTS.zip)
   - PicoNES Mini (Waveshare RP2040-Zero / RP2350-Zero): [Gerber_PicoNES_Mini_PCB_v2.0.zip](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/Gerber_PicoNES_Mini_PCB_v2.0.zip)
   - PicoNES Micro (Waveshare RP2350-USB-A): [Gerber_PicoNES_Micro_v1.2.zip](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/Gerber_PicoNES_Micro_v1.2.zip)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

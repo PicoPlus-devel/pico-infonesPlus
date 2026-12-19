@@ -1,5 +1,33 @@
 # History of changes
 
+# v0.56.1_bl
+
+This version is built for [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader) only, and is included in its SD-card archive. It has no release of its own: without pico-bootLoader, keep using v0.56.1.
+
+## New
+
+- **Attract mode.** pico-bootLoader's new attract mode can now start the emulator with a random game from `/roms/NES`. Press any button to play that game yourself.
+
+## Changes
+
+- Built with Pico SDK 2.3.1. This leaves a little more memory free for games, about 0.4 KB.
+- On boards with HSTX video and no PSRAM, a progress bar is now shown while a game is written to flash, instead of a blank screen.
+
+# v0.56
+
+## New
+
+- Support for the [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3): HDMI, sound through HDMI or the audio jack, USB controllers, PSRAM, and NES or SNES controllers, a NES Zapper and a Wii Classic controller on the I/O header. The pin assignment may still change. See [Pico Computer 3](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3). Thanks to javavi.
+
+## Changes
+
+- NES and SNES controllers on the controller ports are now read with the same timing as a real console, on all boards. Thanks to javavi.
+- Under pico-bootLoader, the settings menu entry that goes back to the bootloader is now called **Return to boot loader**.
+
+## Fixes
+
+- Boards with HSTX video: with **Display Mode** set to DVI, the picture could randomly drop out.
+
 # v0.55
 
 ## Changes
