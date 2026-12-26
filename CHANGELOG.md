@@ -38,6 +38,7 @@ See [Graphical menu](https://github.com/PicoPlus-devel/pico-infonesPlus/blob/mai
 
 ## Fixes
 
+- **Quit game, Reset game and Save/Load State** in the settings menu no longer react to LEFT and RIGHT, only to the play button. This applies to all boards.
 - The message for a game that does not fit in flash memory showed wrong numbers.
 - PicoPocket: the speaker no longer pops when sound starts and stops.
 - RP2040: on the game information screen, the text beside the box art lines up with the text below it, and a description that is too long ends with "...".
