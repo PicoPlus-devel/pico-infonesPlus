@@ -1,6 +1,6 @@
 # CHANGELOG
 
-**v0.57** adds support for the Adafruit Fruit Jam Touch Deck and the PicoPocket handhelds, extends the volume setting to more boards, lets USB controllers recover by themselves when they briefly stop responding, and fixes a picture that could freeze on boards with a Raspberry Pi Pico (RP2040).
+**v0.58** adds a graphical menu to the RP2350 boards, with the box art and details of the selected game beside the list, settings that open over the running game, three color themes and a splash screen with a tune.
 
 # General Info
 
@@ -22,6 +22,26 @@ Keep in mind that `FLASH_QE_SET_1.uf2` must not be applied twice (recovery then 
 
 See also [PSRAM with a non-Winbond flash chip](https://github.com/PicoPlus-devel/pico-infonesPlus#psram-with-a-non-winbond-flash-chip) in the readme.
 
+# v0.58
+
+## What's new
+
+Boards with an RP2350 (such as the Raspberry Pi Pico 2) have a new, graphical menu. The buttons work as before. Boards with an RP2040 keep the text menu.
+
+- **Game list.** The box art, genre, year, developer, rating and number of players of the selected game are shown beside the list. This needs the [metadata pack](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/PicoNesMetadata.zip) on the SD card.
+- **Game information.** START shows the box art with the full description, which can now be scrolled.
+- **Settings.** The settings are grouped, with switches and sliders. During a game they open over the game, which remains visible behind them. The save states, the recently played games, messages and the progress screen have the same look.
+- **Themes.** Choose Dark, Light or NES grey with Theme in the settings menu. This replaces the two settings for the text and background color; colors chosen before are no longer used.
+- **Splash screen.** A new splash screen, with a short 8-bit tune.
+
+See [Graphical menu](https://github.com/PicoPlus-devel/pico-infonesPlus/blob/main/README.md#graphical-menu-rp2350).
+
+## Fixes
+
+- The message for a game that does not fit in flash memory showed wrong numbers.
+- PicoPocket: the speaker no longer pops when sound starts and stops.
+- RP2040: on the game information screen, the text beside the box art lines up with the text below it, and a description that is too long ends with "...".
+
 # v0.57
 
 ## What's new
@@ -35,20 +55,6 @@ See also [PSRAM with a non-Winbond flash chip](https://github.com/PicoPlus-devel
 ## Fixes
 
 - **Boards with a Raspberry Pi Pico (RP2040):** a fault in the video output could make the picture freeze. It was found in the Game Boy emulator, which uses the same video code.
-
-# v0.56.1
-
-## New
-
-- Support for a PCB for the Waveshare RP2350-PiZero, designed by szuping: HDMI, sound through HDMI or the audio jack, NES and SNES controller ports, a NES Zapper, and a socket for an ESP32 module that connects Bluetooth controllers through [BlueRetro](https://github.com/darthcloud/blueretro). The PCB design is not yet available. See [PCB with Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero).
-
-## Fixes
-
-- Boards with HSTX video: with **Display Mode** set to DVI, now and then a single line could be shown shifted to the right for one frame.
-
-## Changes
-
-- **Pico Computer 3** (updated 15 November 2026): the NES and SNES controllers and the NES Zapper on the I/O header moved to other pins. See [Pico Computer 3](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3) for the new pins, and download `piconesPlus_PicoComputer3_arm.uf2` again.
 
 # previous changes
 

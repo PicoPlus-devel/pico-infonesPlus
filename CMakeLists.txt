@@ -187,6 +187,10 @@ add_executable(${projectname}
     nes_palettes.cpp
 )
 
+if(NOT PICO_PLATFORM STREQUAL "rp2040")
+    target_sources(${projectname} PRIVATE splash_gfx.cpp) # the splash of the graphical menu
+endif()
+
 # Optional: embed a NES ROM directly into the firmware.
 # Usage: cmake -DEMBED_NES_ROM=/path/to/rom.nes ..
 if(EMBED_NES_ROM)
@@ -415,6 +419,7 @@ target_include_directories(${projectname} PRIVATE
 add_subdirectory(infones)
 add_subdirectory(pico_lib/dvi)
 add_subdirectory(pico_lib/util)
+set(FRENS_GFX_MENU 1) # the graphical menu, on the RP2350 (pico_shared/menu_gfx.h)
 add_subdirectory(pico_shared)
 add_subdirectory(tusb_xinput xinput_host)
 
