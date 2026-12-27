@@ -3,6 +3,7 @@
 #if FRENS_GFX_MENU
 #include "splash_picture.h"
 #include "metadata_code.h"
+#include "repo_code.h"
 
 void splashPage(MenuGfx::Splash &page)
 {
@@ -26,5 +27,6 @@ void splashPage(MenuGfx::Splash &page)
     page.creditCount = sizeof(credits) / sizeof(credits[0]);
     page.link = "github.com/PicoPlus-devel/pico-infonesPlus";
     page.metadata = &metadataCode;
+    page.repo = &repoCode;
 }
 #endif

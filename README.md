@@ -1129,7 +1129,8 @@ On RP2350 boards the menu is graphical. RP2040 boards have a text menu with the 
 - The list shows the box art and details of the selected game. This requires the [metadata pack](#using-metadata); without it a QR code with the download link of the pack is shown. With **Box art in list** in the [settings menu](#settings-menu) turned off, the list uses the full width of the screen; START still shows the game information.
 - The settings, the screens opened from them, the save states and messages open in a panel. During a game, the game remains visible around and through the panel.
 - The colors are selected with **Theme** in the [settings menu](#settings-menu): *Dark*, *Light* or *NES grey*.
-- A short tune is played with the splash screen. On HDMI and DVI it starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune.
+- A short tune is played with the splash screen. On HDMI and DVI it starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune. The tune can be turned off with **Startup tune** in the settings menu.
+- With **Button clicks** in the settings menu, a short click is heard when a button is pressed in the menu. It is off by default.
 
 ## Recently played games
 
@@ -1176,6 +1177,8 @@ running. Not every entry is available on every board or in every situation.
 | External Audio | Route audio to the I2S/line-out output instead of HDMI. Selecting DVI as Display Mode enables this automatically, because DVI carries no audio. |
 | Theme | The colors of the menu: *Dark*, *Light* or *NES grey*. RP2350 only. |
 | Box art in list | Show the box art and details of the selected game beside the list. When turned off, the list uses the full width of the screen. On by default. RP2350 only, not available in-game. |
+| Startup tune | Play a short tune with the splash screen. On by default. RP2350 only, not available in-game. |
+| Button clicks | A short click when a button is pressed in the menu. Off by default. RP2350 only. |
 | Menu Font Color / Menu Font Back Color | Menu colours (0-63). RP2040 only. |
 | Fruit Jam VU Meter | Fruit Jam only. |
 | Volume | Volume of the speaker or audio jack (-63 to +23 dB). A short tune plays while it is selected. Fruit Jam, Olimex RP2040-PICO-PC and PicoPocket. |
@@ -1185,10 +1188,11 @@ running. Not every entry is available on every board or in every situation.
 | FDS Auto Insert Disk 1 On Start | Insert disk 1 automatically at start. On by default. FDS games only. |
 | Sprite Limit (8 per line) | Draw at most 8 sprites per scanline, as the NES does. On by default. Turning it off reduces sprite flicker, but a few games rely on the limit, for example *Felix the Cat*. |
 | Overclock | Raise the CPU clock from 252 MHz to 384 MHz. Only on HSTX boards with PSRAM, and currently only needed for *Lagrange Point (JP)*. Menu only, not available in-game. |
+| System info | Show the version, the board the program was built for (its name and `HW_CONFIG` number), a QR code that links to this repository, and the available space and size of the SD card, the flash memory and, when it is fitted, PSRAM. The available flash memory is the room for a game, whether or not a game is stored there. RP2350 only. |
 | Controller Test | Show a gamepad graphic that follows the controller you last pressed a button on, plus a list of connected input sources. Useful for checking wiring and button mappings. Hold SELECT + UP for 2 seconds to exit. |
-| Reboot | Restart the board. During a game the button must be pressed twice, because progress that has not been saved is lost. Not present in [pico-bootLoader](#running-under-pico-bootloader) builds, where **Return to boot loader** does the same. |
 | Enter BOOTSEL Mode | Reboot into BOOTSEL so you can flash new firmware. |
 | USB Drive Mode | Show the SD card on a computer as a USB drive, so games can be added or removed without taking the card out. See [USB drive mode](#usb-drive-mode). Menu only, not available in-game. |
+| Reboot | Restart the board. During a game the button must be pressed twice, because progress that has not been saved is lost. Not present in [pico-bootLoader](#running-under-pico-bootloader) builds, where **Return to boot loader** does the same. |
 | Return to boot loader | Go back to the emulator picker. Only present in [pico-bootLoader](#running-under-pico-bootloader) builds. |
 
 > [!NOTE]
