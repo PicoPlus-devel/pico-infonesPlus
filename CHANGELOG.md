@@ -28,11 +28,13 @@ See also [PSRAM with a non-Winbond flash chip](https://github.com/PicoPlus-devel
 
 Boards with an RP2350 (such as the Raspberry Pi Pico 2) have a new, graphical menu. The buttons work as before. Boards with an RP2040 keep the text menu.
 
-- **Game list.** The box art, genre, year, developer, rating and number of players of the selected game are shown beside the list. This needs the [metadata pack](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/PicoNesMetadata.zip) on the SD card.
+- **Game list.** The box art, genre, year, developer, rating and number of players of the selected game are shown beside the list. This needs the [metadata pack](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/PicoNesMetadata.zip) on the SD card; without it, a QR code leads to the download. With *Box art in list* turned off in the settings menu, the list uses the full width of the screen.
 - **Game information.** START shows the box art with the full description, which can now be scrolled.
 - **Settings.** The settings are grouped, with switches and sliders. During a game they open over the game, which remains visible behind them. The save states, the recently played games, the controller test, USB drive mode, messages and the progress screen have the same look.
 - **Themes.** Choose Dark, Light or NES grey with Theme in the settings menu. This replaces the two settings for the text and background color; colors chosen before are no longer used.
 - **Splash screen.** A new splash screen, with a short 8-bit tune.
+
+The settings menu also has a new option *Reboot*, on all boards.
 
 See [Graphical menu](https://github.com/PicoPlus-devel/pico-infonesPlus/blob/main/README.md#graphical-menu-rp2350).
 

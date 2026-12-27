@@ -1077,7 +1077,7 @@ Support for these handhelds was contributed by Gavin Knight ([DynaMight1124](htt
 
 # Using metadata.
 
-Download the metadata pack from the [releases page](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/PicoNesMetadata.zip) and extract its contents to the root of the SD card. It contains box art and game info for many games. The metadata is used in the menu to show box art and game info when a rom is selected. Press START to view the information. When the screensaver is started, random box art is shown.
+Download the metadata pack from the [releases page](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/PicoNesMetadata.zip) and extract its contents to the root of the SD card. Use a card reader for this: the pack consists of thousands of small files, and copying them in [USB drive mode](#usb-drive-mode) takes a very long time. It contains box art and game info for many games. The metadata is used in the menu to show box art and game info when a rom is selected. Press START to view the information. When the screensaver is started, random box art is shown.
 
 On RP2350 boards the box art, genre, year, developer, rating, number of players and size also appear beside the list of games, a moment after a game is selected. START opens a screen with the full description: UP/DOWN scrolls it by a line, LEFT/RIGHT by a page, Button2 or START starts the game and Button1 returns to the list.
 
@@ -1126,7 +1126,7 @@ When using a USB keyboard:
 
 On RP2350 boards the menu is graphical. RP2040 boards have a text menu with the same functions and the same buttons.
 
-- The list shows the box art and details of the selected game. This requires the [metadata pack](#using-metadata); without it a placeholder with the name and size of the game is shown.
+- The list shows the box art and details of the selected game. This requires the [metadata pack](#using-metadata); without it a QR code with the download link of the pack is shown. With **Box art in list** in the [settings menu](#settings-menu) turned off, the list uses the full width of the screen; START still shows the game information.
 - The settings, the screens opened from them, the save states and messages open in a panel. During a game, the game remains visible around and through the panel.
 - The colors are selected with **Theme** in the [settings menu](#settings-menu): *Dark*, *Light* or *NES grey*.
 - A short tune is played with the splash screen. On HDMI and DVI it starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune.
@@ -1175,6 +1175,7 @@ running. Not every entry is available on every board or in every situation.
 | Display Mode | HDMI or DVI output. HSTX boards only. |
 | External Audio | Route audio to the I2S/line-out output instead of HDMI. Selecting DVI as Display Mode enables this automatically, because DVI carries no audio. |
 | Theme | The colors of the menu: *Dark*, *Light* or *NES grey*. RP2350 only. |
+| Box art in list | Show the box art and details of the selected game beside the list. When turned off, the list uses the full width of the screen. On by default. RP2350 only, not available in-game. |
 | Menu Font Color / Menu Font Back Color | Menu colours (0-63). RP2040 only. |
 | Fruit Jam VU Meter | Fruit Jam only. |
 | Volume | Volume of the speaker or audio jack (-63 to +23 dB). A short tune plays while it is selected. Fruit Jam, Olimex RP2040-PICO-PC and PicoPocket. |
@@ -1185,6 +1186,7 @@ running. Not every entry is available on every board or in every situation.
 | Sprite Limit (8 per line) | Draw at most 8 sprites per scanline, as the NES does. On by default. Turning it off reduces sprite flicker, but a few games rely on the limit, for example *Felix the Cat*. |
 | Overclock | Raise the CPU clock from 252 MHz to 384 MHz. Only on HSTX boards with PSRAM, and currently only needed for *Lagrange Point (JP)*. Menu only, not available in-game. |
 | Controller Test | Show a gamepad graphic that follows the controller you last pressed a button on, plus a list of connected input sources. Useful for checking wiring and button mappings. Hold SELECT + UP for 2 seconds to exit. |
+| Reboot | Restart the board. During a game the button must be pressed twice, because progress that has not been saved is lost. Not present in [pico-bootLoader](#running-under-pico-bootloader) builds, where **Return to boot loader** does the same. |
 | Enter BOOTSEL Mode | Reboot into BOOTSEL so you can flash new firmware. |
 | USB Drive Mode | Show the SD card on a computer as a USB drive, so games can be added or removed without taking the card out. See [USB drive mode](#usb-drive-mode). Menu only, not available in-game. |
 | Return to boot loader | Go back to the emulator picker. Only present in [pico-bootLoader](#running-under-pico-bootloader) builds. |
