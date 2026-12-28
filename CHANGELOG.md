@@ -34,6 +34,7 @@ Boards with an RP2350 (such as the Raspberry Pi Pico 2) have a new, graphical me
 - **Themes.** Choose Dark, Light or NES grey with Theme in the settings menu. This replaces the two settings for the text and background color; colors chosen before are no longer used.
 - **Splash screen.** A new splash screen, with a game playing on the television, a short 8-bit tune and a small firework. *Startup tune* in the settings menu turns it off.
 - **Button clicks.** The menu can click when a button is pressed. Turn it on with *Button clicks* in the settings menu.
+- **No SAVE button.** The graphical menu saves changed settings when the settings are closed. *UNDO* takes the changes back, and *DEFAULT* restores the default values.
 
 The settings menu also has a new option *Reboot*, on all boards. *System info*, in the graphical menu, shows the version, the board configuration, the available space on the SD card, in flash memory, in SRAM and in PSRAM, and a QR code with the link to GitHub.
 
@@ -45,6 +46,8 @@ See [Graphical menu](https://github.com/PicoPlus-devel/pico-infonesPlus/blob/mai
 - **Quit game, Reset game and Save/Load State** in the settings menu no longer react to LEFT and RIGHT, only to the play button. This applies to all boards.
 - The message for a game that does not fit in flash memory showed wrong numbers.
 - PicoPocket: the speaker no longer pops when sound starts and stops.
+- PicoPocket: the controller test in the settings menu shows the built-in buttons, and SELECT + UP leaves it. Before, it did not react and the board had to be switched off.
+- PicoPocket with a Pico 2: the sound no longer drops out for a moment every few seconds.
 - RP2040: on the game information screen, the text beside the box art lines up with the text below it, and a description that is too long ends with "...".
 
 # v0.57
