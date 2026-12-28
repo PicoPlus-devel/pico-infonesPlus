@@ -996,8 +996,8 @@ void __not_in_flash_func(InfoNES_SoundOutput)(int samples, BYTE *wave1, BYTE *wa
 extern WORD PC;
 
 // Region-aware frame pacing.
-//   NTSC: forwards to Frens::PaceFrames60fps (preserves the existing HSTX
-//         vsync-wait and non-HSTX vsync/line-buffer behavior verbatim).
+//   NTSC: forwards to Frens::PaceFrames60fps: one frame per picture on HSTX,
+//         the vsync/line-buffer behavior elsewhere.
 //   PAL : 50 Hz pacing via sleep_until. The HDMI/DVI panel still scans at
 //         60 Hz, so 1 in every 6 displayed frames will be a duplicate; the
 //         emulator itself runs at correct PAL speed. Works on HSTX (replaces
@@ -1008,7 +1008,7 @@ static void paceFrame(bool init)
 {
     if (!InfoNES_IsPal())
     {
-        Frens::PaceFrames60fps(init);
+        Frens::PaceFrames60fps(init, false, true);
         return;
     }
 
@@ -1036,6 +1036,25 @@ static void paceFrame(bool init)
 #endif
 }
 
+#if HSTX
+// How many samples the APU makes in the coming frame: 735 (PAL 882), or a few more or fewer to
+// keep the output buffer at the same level. Called right after paceFrame(). The samples are sent
+// line by line: at least a third of them has been played before the last one is made, so only the
+// rest needs room in the buffer. That leaves a reserve of 5 ms for lines that take longer.
+static void setFrameSamples()
+{
+#if EXT_AUDIO_IS_ENABLED
+    const bool toDac = settings.flags.useExtAudio || Frens::isHeadPhoneJackConnected();
+#else
+    const bool toDac = false;
+#endif
+    const int perFrame = InfoNES_IsPal() ? 882 : 735, lines = InfoNES_IsPal() ? 312 : 262;
+    const int room = perFrame * 2 / 3;
+    const int samples = perFrame - room + Frens::soundFrameSamples(room, toDac);
+    ApuSamplesPerSync16 = ((samples << 16) + lines / 2) / lines;
+}
+#endif
+
 int InfoNES_LoadFrame()
 {
 //      if (pendingLoadState) {         // perform at frame start
@@ -1053,6 +1072,9 @@ int InfoNES_LoadFrame()
 //         }
 //     }
     paceFrame(false);
+#if HSTX
+    setFrameSamples();
+#endif
     //Frens::waitForVSync();
     Frens::pollHeadPhoneJack();
     EXT_AUDIO_POLL_HEADPHONE();

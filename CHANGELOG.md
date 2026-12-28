@@ -48,6 +48,7 @@ See [Graphical menu](https://github.com/PicoPlus-devel/pico-infonesPlus/blob/mai
 - PicoPocket: the speaker no longer pops when sound starts and stops.
 - PicoPocket: the controller test in the settings menu shows the built-in buttons, and SELECT + UP leaves it. Before, it did not react and the board had to be switched off.
 - PicoPocket with a Pico 2: the sound no longer drops out for a moment every few seconds.
+- RP2350 boards: the sound of a game, or of a WAV file played in the menu, no longer has a very short gap every six seconds.
 - RP2040: on the game information screen, the text beside the box art lines up with the text below it, and a description that is too long ends with "...".
 
 # v0.57

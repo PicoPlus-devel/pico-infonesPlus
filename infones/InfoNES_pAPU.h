@@ -248,6 +248,7 @@ void ApuDmcIrqBreak(void);  /* the CPU reached K6502_BreakAt() */
 /* these values subject to change without notice.                    */
 /*-------------------------------------------------------------------*/
 extern int ApuQuality;
+extern unsigned int ApuSamplesPerSync16; /* samples per scanline, 16.16 */
 #define pAPU_QUALITY 3
 
 /* Maximum samples produced per Vsync at the highest quality setting.
