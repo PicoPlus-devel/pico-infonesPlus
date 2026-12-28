@@ -21,6 +21,7 @@ void splashPage(MenuGfx::Splash &page)
         {"3D case & artwork", "DynaMight"},
     };
     page.picture = &splashPicture;
+    page.clip = &splashPictureClip;
     page.title = "Pico-InfoNES+";
     page.subtitle = "NES emulator for RP2350";
     page.credits = credits;
