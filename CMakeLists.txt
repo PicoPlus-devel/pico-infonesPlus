@@ -231,6 +231,7 @@ pico_enable_stdio_usb(${projectname} 0)
 # ---------------------------------------------------------------------------
 target_compile_definitions(${projectname} PRIVATE
     PICO_RP2040_USB_DEVICE_ENUMERATION_FIX=1
+    PICO_FLASH_SIZE_BYTES=16777216  # Real size determined at runtime.
 )
 
 target_compile_options(${projectname} PRIVATE
