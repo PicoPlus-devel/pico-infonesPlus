@@ -46,6 +46,7 @@ See [Graphical menu](https://github.com/PicoPlus-devel/pico-infonesPlus/blob/mai
 - **Quit game, Reset game and Save/Load State** in the settings menu no longer react to LEFT and RIGHT, only to the play button. This applies to all boards.
 - The message for a game that does not fit in flash memory showed wrong numbers.
 - **Boards with an RP2040 and more than 2 MB of flash memory, such as the Waveshare RP2040-PiZero:** the emulator stopped while it wrote a large game to flash memory.
+- RP2040 with HDMI: no more red flashes in the menu, or when the screen saver starts.
 - RP2040: on the game information screen, the texts of a game without box art were printed over each other.
 - RP2040: the screen saver skips a picture that is too large for the memory. The emulator stopped on it before.
 - PicoPocket: the speaker no longer pops when sound starts and stops.

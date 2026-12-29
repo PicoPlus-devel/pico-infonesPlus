@@ -1602,7 +1602,7 @@ int main()
 #if PICO_RP2350
     printf("Mapper 5 and Mapper 85 are enabled\n");
 #else
-    printf("Mapper 5 and Mapper 85 are disabled\n");
+    printf("Mapper 5 is enabled, Mapper 85 is disabled\n");
 #endif
     FrensSettings::initSettings(FrensSettings::emulators::NES);
     // Note:
