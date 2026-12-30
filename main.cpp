@@ -1638,6 +1638,14 @@ int main()
 #else
         if (strlen(selectedRom) == 0)
         {
+            // Free the previous game before the menu lists the directory: the list leaves out games that
+            // do not fit in the free PSRAM, which would be the 4 MB game that was just played.
+            // Without PSRAM this is an address in flash.
+            if (Frens::isPsramEnabled())
+            {
+                Frens::f_free((void *)ROM_FILE_ADDR);
+                ROM_FILE_ADDR = 0;
+            }
             const char *romExtensions = ".nes .fds .nsf";
             menu("Pico-InfoNES+", ErrorMessage, isFatalError, showSplash, romExtensions, selectedRom); // With no psram this never returns, but reboots upon selecting a game
             printf("Playing selected ROM from menu: %s\n", selectedRom);
