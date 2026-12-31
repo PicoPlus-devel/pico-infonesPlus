@@ -996,8 +996,8 @@ void __not_in_flash_func(InfoNES_SoundOutput)(int samples, BYTE *wave1, BYTE *wa
 extern WORD PC;
 
 // Region-aware frame pacing.
-//   NTSC: forwards to Frens::PaceFrames60fps (preserves the existing HSTX
-//         vsync-wait and non-HSTX vsync/line-buffer behavior verbatim).
+//   NTSC: forwards to Frens::PaceFrames60fps: one frame per picture on HSTX,
+//         the vsync/line-buffer behavior elsewhere.
 //   PAL : 50 Hz pacing via sleep_until. The HDMI/DVI panel still scans at
 //         60 Hz, so 1 in every 6 displayed frames will be a duplicate; the
 //         emulator itself runs at correct PAL speed. Works on HSTX (replaces
@@ -1008,7 +1008,7 @@ static void paceFrame(bool init)
 {
     if (!InfoNES_IsPal())
     {
-        Frens::PaceFrames60fps(init);
+        Frens::PaceFrames60fps(init, false, true);
         return;
     }
 
@@ -1036,6 +1036,25 @@ static void paceFrame(bool init)
 #endif
 }
 
+#if HSTX
+// How many samples the APU makes in the coming frame: 735 (PAL 882), or a few more or fewer to
+// keep the output buffer at the same level. Called right after paceFrame(). The samples are sent
+// line by line: at least a third of them has been played before the last one is made, so only the
+// rest needs room in the buffer. That leaves a reserve of 5 ms for lines that take longer.
+static void setFrameSamples()
+{
+#if EXT_AUDIO_IS_ENABLED
+    const bool toDac = settings.flags.useExtAudio || Frens::isHeadPhoneJackConnected();
+#else
+    const bool toDac = false;
+#endif
+    const int perFrame = InfoNES_IsPal() ? 882 : 735, lines = InfoNES_IsPal() ? 312 : 262;
+    const int room = perFrame * 2 / 3;
+    const int samples = perFrame - room + Frens::soundFrameSamples(room, toDac);
+    ApuSamplesPerSync16 = ((samples << 16) + lines / 2) / lines;
+}
+#endif
+
 int InfoNES_LoadFrame()
 {
 //      if (pendingLoadState) {         // perform at frame start
@@ -1053,6 +1072,9 @@ int InfoNES_LoadFrame()
 //         }
 //     }
     paceFrame(false);
+#if HSTX
+    setFrameSamples();
+#endif
     //Frens::waitForVSync();
     Frens::pollHeadPhoneJack();
     EXT_AUDIO_POLL_HEADPHONE();
@@ -1580,7 +1602,7 @@ int main()
 #if PICO_RP2350
     printf("Mapper 5 and Mapper 85 are enabled\n");
 #else
-    printf("Mapper 5 and Mapper 85 are disabled\n");
+    printf("Mapper 5 is enabled, Mapper 85 is disabled\n");
 #endif
     FrensSettings::initSettings(FrensSettings::emulators::NES);
     // Note:
@@ -1616,6 +1638,14 @@ int main()
 #else
         if (strlen(selectedRom) == 0)
         {
+            // Free the previous game before the menu lists the directory: the list leaves out games that
+            // do not fit in the free PSRAM, which would be the 4 MB game that was just played.
+            // Without PSRAM this is an address in flash.
+            if (Frens::isPsramEnabled())
+            {
+                Frens::f_free((void *)ROM_FILE_ADDR);
+                ROM_FILE_ADDR = 0;
+            }
             const char *romExtensions = ".nes .fds .nsf";
             menu("Pico-InfoNES+", ErrorMessage, isFatalError, showSplash, romExtensions, selectedRom); // With no psram this never returns, but reboots upon selecting a game
             printf("Playing selected ROM from menu: %s\n", selectedRom);

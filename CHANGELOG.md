@@ -1,6 +1,6 @@
 # CHANGELOG
 
-**v0.57** adds support for the Adafruit Fruit Jam Touch Deck and the PicoPocket handhelds, extends the volume setting to more boards, lets USB controllers recover by themselves when they briefly stop responding, and fixes a picture that could freeze on boards with a Raspberry Pi Pico (RP2040).
+**v0.58** adds a graphical menu to the RP2350 boards, with the box art and details of the selected game beside the list, settings that open over the running game, three color themes and a splash screen with a tune.
 
 # General Info
 
@@ -22,6 +22,45 @@ Keep in mind that `FLASH_QE_SET_1.uf2` must not be applied twice (recovery then 
 
 See also [PSRAM with a non-Winbond flash chip](https://github.com/PicoPlus-devel/pico-infonesPlus#psram-with-a-non-winbond-flash-chip) in the readme.
 
+# v0.58
+
+## What's new
+
+Boards with an RP2350 (such as the Raspberry Pi Pico 2) have a new, graphical menu. The buttons work as before. Boards with an RP2040 keep the text menu.
+
+![The graphical menu: list of games, game information, settings during a game and splash screen](https://github.com/PicoPlus-devel/pico-infonesPlus/raw/main/assets/GraphicalMenu.png)
+
+- **Game list.** The box art, genre, year, developer, rating and number of players of the selected game are shown beside the list. This needs the [metadata pack](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/PicoNesMetadata.zip) on the SD card; without it, a QR code leads to the download. With *Box art in list* turned off in the settings menu, the list uses the full width of the screen.
+- **Game information.** START shows the box art with the full description, which can now be scrolled.
+- **Settings.** The settings are grouped, with switches and sliders. During a game they open over the game, which remains visible behind them. The save states, the recently played games, the controller test, USB drive mode, messages and the progress screen have the same look.
+- **Themes.** Choose Dark, Light or NES grey with Theme in the settings menu. This replaces the two settings for the text and background color; colors chosen before are no longer used.
+- **Splash screen.** A new splash screen, with a game playing on the television, a short 8-bit tune and a small firework. *Startup tune* in the settings menu turns it off.
+- **Button clicks.** The menu can click when a button is pressed. Turn it on with *Button clicks* in the settings menu.
+- **No SAVE button.** The graphical menu saves changed settings when the settings are closed. *UNDO* takes the changes back, and *DEFAULT* restores the default values.
+
+The settings menu also has a new option *Reboot*, on all boards. *System info*, in the graphical menu, shows the version, the board configuration, the available space on the SD card, in flash memory, in SRAM and in PSRAM, and a QR code with the link to GitHub.
+
+See [Graphical menu](https://github.com/PicoPlus-devel/pico-infonesPlus/blob/main/README.md#graphical-menu-rp2350).
+
+## Fixes
+
+- **Xbox One and Xbox 360 controllers.** The menu showed the names of the A and B buttons the wrong way round.
+- **Quit game, Reset game and Save/Load State** in the settings menu no longer react to LEFT and RIGHT, only to the play button. This applies to all boards.
+- **Boards with PSRAM:** after quitting a 4 MB game, that game and other games of this size were missing from the list until the next restart.
+- The message for a game that does not fit in flash memory showed wrong numbers.
+- **Boards with an RP2040 and more than 2 MB of flash memory, such as the Waveshare RP2040-PiZero:** the emulator stopped while it wrote a large game to flash memory.
+- RP2040 with HDMI: no more red flashes in the menu, when a game starts, when the settings menu opens during a game, or when the screen saver starts.
+- RP2040: on the game information screen, the texts of a game without box art were printed over each other.
+- RP2040: the screen saver skips a picture that is too large for the memory. The emulator stopped on it before.
+- PicoPocket: the speaker no longer pops when sound starts and stops.
+- PicoPocket: the controller test in the settings menu shows the built-in buttons, and SELECT + UP leaves it. Before, it did not react and the board had to be switched off.
+- PicoPocket with a Pico 2: the sound no longer drops out for a moment every few seconds.
+- RP2350 boards: the sound of a game, or of a WAV file played in the menu, no longer has a very short gap every six seconds.
+- RP2040: on the game information screen, the text beside the box art lines up with the text below it, and a description that is too long ends with "...".
+- The screen saver never showed about one in sixteen of the box art pictures.
+- After games had been removed from the SD card, the game list sometimes showed unreadable characters.
+- When the board was reset while it read the SD card, the card was sometimes not found until the next reset.
+
 # v0.57
 
 ## What's new
@@ -35,20 +74,6 @@ See also [PSRAM with a non-Winbond flash chip](https://github.com/PicoPlus-devel
 ## Fixes
 
 - **Boards with a Raspberry Pi Pico (RP2040):** a fault in the video output could make the picture freeze. It was found in the Game Boy emulator, which uses the same video code.
-
-# v0.56.1
-
-## New
-
-- Support for a PCB for the Waveshare RP2350-PiZero, designed by szuping: HDMI, sound through HDMI or the audio jack, NES and SNES controller ports, a NES Zapper, and a socket for an ESP32 module that connects Bluetooth controllers through [BlueRetro](https://github.com/darthcloud/blueretro). The PCB design is not yet available. See [PCB with Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero).
-
-## Fixes
-
-- Boards with HSTX video: with **Display Mode** set to DVI, now and then a single line could be shown shifted to the right for one frame.
-
-## Changes
-
-- **Pico Computer 3** (updated 15 November 2026): the NES and SNES controllers and the NES Zapper on the I/O header moved to other pins. See [Pico Computer 3](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3) for the new pins, and download `piconesPlus_PicoComputer3_arm.uf2` again.
 
 # previous changes
 

@@ -4,10 +4,31 @@
 
 **pico-infonesPlus** is a NES (Nintendo Entertainment System) emulator for Raspberry Pi Pico, Pico 2, and other RP2040/RP2350-based microcontrollers. It provides NES emulation with SD card support, an integrated menu system, and HDMI video output, enabling users to build compact, affordable retro gaming systems. Besides HDMI, LCD screens are supported, starting with the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) and the [PicoPocket handhelds](#picopocket-and-picopocket-royale).
 
+### Screenshots
+
+Boards with an RP2350 have a [graphical menu](#graphical-menu-rp2350), boards with an RP2040 have a text menu.
+
+| RP2040 | RP2350 |
+|:--:|:--:|
+| <img src="assets/screenshots/list_rp2040.png" width="400" alt="RP2040: the list of games as text, with Super Mario Bros. selected"> | <img src="assets/screenshots/list_rp2350.png" width="400" alt="RP2350: the list of games, with the box art and details of Super Mario Bros. beside it"> |
+| Game list | Game list with box art |
+| <img src="assets/screenshots/settings_rp2040.png" width="400" alt="RP2040: the settings menu during a game"> | <img src="assets/screenshots/settings_rp2350.png" width="400" alt="RP2350: the settings menu over a running game"> |
+| Settings during a game | Settings over the running game |
+| <img src="assets/screenshots/splash_rp2040.png" width="400" alt="RP2040: the splash screen with the credits"> | <img src="assets/screenshots/splash_rp2350.png" width="400" alt="RP2350: the splash screen, with a game playing on a television"> |
+| Splash screen | Splash screen |
+
+### Getting started
+
+1. **Choose a configuration.** [Possible configurations](#possible-configurations) lists the supported boards, and [Setup](#setup) describes how to build and wire them, and which file to flash.
+2. **Flash the emulator.** Download the `.uf2` for your configuration from the [Releases](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest) page; the table at the end of that page gives the file name for each board. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears; on an RP2040 board, the drive is named `RPI-RP2`.
+3. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT and copy the NES games to `/roms/NES`, where the file browser starts. If that folder does not exist, it starts in the root of the card. Subfolders are supported. Famicom Disk System games need a BIOS file as well; see [Famicom Disk System (FDS) Games](#famicom-disk-system-fds-games). The games are not part of this project, and holding the rights to them is the user's responsibility.
+4. **Add metadata (optional).** The metadata pack adds box art and information about the games; see [Using metadata](#using-metadata).
+5. **Play.** Insert the card, connect a controller and power on the board. In the menu, **UP** and **DOWN** choose a game, **A** starts it, **START** shows information about it, and **SELECT** opens the settings menu. During a game, **SELECT** + **START** opens the settings menu, which also has the entry to quit the game. Quit the game before switching off the board: saves are written to the SD card at that moment.
+
 ### Features
 
 - **NES Emulation** – Execute NES ROM files directly from an SD card
-- **SD Card Menu System** – Browse and launch games from an on-screen menu interface
+- **SD Card Menu System** – Browse and launch games from an on-screen menu interface. On RP2350 boards the menu is graphical and shows the box art and details of the selected game ([details](#graphical-menu-rp2350))
 - **Recently Played List** – The last 20 games you started, one button press away in the menu ([details](#recently-played-games))
 - **USB Drive Mode** – Present the SD card to a computer as a USB drive from the settings menu, so games can be added or removed without taking the card out ([details](#usb-drive-mode))
 - **Dual Controller Support** – Two simultaneous controllers for multiplayer gameplay ([details](#about-two-player-games))
@@ -32,14 +53,6 @@
 | **RP2040** | ✓ | ✓ (60Hz) | ✓ (60Hz, untested) |
 
 *Note: RP2040 boards operate PAL/Dendy games at 60Hz instead of 50Hz due to hardware constraints.*
-
-### Setup Overview
-
-1. Prepare an SD card formatted as FAT32 or exFAT
-2. Transfer NES ROM files to the card. The file browser starts in `/roms/NES`, so this is the recommended location. If that folder does not exist, the browser falls back to the root of the card. Subfolders are supported.
-3. Optionally include [metadata files](#using-metadata) for game information
-4. Insert the SD card into the device
-5. Use the menu to browse, select, and play games. Save data is automatically persisted to the SD card.
 
 ### Famicom Disk System (FDS) Games
 
@@ -1077,9 +1090,17 @@ Support for these handhelds was contributed by Gavin Knight ([DynaMight1124](htt
 
 # Using metadata.
 
-Download the metadata pack from the [releases page](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/PicoNesMetadata.zip) and extract its contents to the root of the SD card. It contains box art and game info for many games. The metadata is used in the menu to show box art and game info when a rom is selected. Press START to view the information. When the screensaver is started, random box art is shown.
+Download the metadata pack from the [releases page](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest/download/PicoNesMetadata.zip) and extract its contents to the root of the SD card. Use a card reader for this: the pack consists of thousands of small files, and copying them in [USB drive mode](#usb-drive-mode) takes a very long time. It contains box art and game info for many games. The metadata is used in the menu to show box art and game info when a rom is selected. Press START to view the information. When the screensaver is started, random box art is shown.
 
-<img width="1920" height="1080" alt="Screenshot 2025-08-25 15-43-24" src="https://github.com/user-attachments/assets/7aa98825-e3b1-4c7a-ba13-80e04929a27d" />
+On RP2350 boards the box art, genre, year, developer, rating, number of players and size also appear beside the list of games, a moment after a game is selected. START opens a screen with the full description: UP/DOWN scrolls it by a line, LEFT/RIGHT by a page, Button2 or START starts the game and Button1 returns to the list.
+
+On RP2040 boards the information screen shows the start of the description, and SELECT opens the full text.
+
+To find the information that belongs to a game, the emulator reads the ROM and calculates its checksum. On RP2350 boards the result is kept in `/Metadata/NES/romcrc.dat` (64.5 KB), so this happens only once per game. The file can be deleted at any time; it is then created again.
+
+| RP2040 | RP2350 |
+|:--:|:--:|
+| <img src="assets/screenshots/info_rp2040.png" width="400" alt="RP2040: box art, genre, developer, release date, rating and size of Super Mario Bros., with the start of the description"> | <img src="assets/screenshots/info_rp2350.png" width="400" alt="RP2350: box art and details of Super Mario Bros., with a description that can be scrolled"> |
 
 ***
 
@@ -1105,7 +1126,7 @@ Gamepad buttons:
 - Button1: Back to parent folder.
 - Button3: Open the [recently played list](#recently-played-games).
 - START: Show [metadata](#using-metadata) and box art (when available)
-- SELECT: Opens the settings menu. Here you can change settings like screen mode, scanline type, framerate display, menu colours and other board specific settings. The settings menu can also be opened in-game. See [Settings menu](#settings-menu) below for the full list.
+- SELECT: Opens the settings menu. Here you can change settings like screen mode, scanline type, framerate display, the colors of the menu and other board specific settings. The settings menu can also be opened in-game. See [Settings menu](#settings-menu) below for the full list.
 - SELECT + Button2: Force DVI mode (HSTX only). Useful if a DVI monitor shows no picture. This will restore the image.
 
 When using a USB keyboard:
@@ -1115,6 +1136,20 @@ When using a USB keyboard:
 - C: Open the [recently played list](#recently-played-games).
 - S: Show [metadata](#using-metadata) and box art (when available).
 - A: acts as the select button.
+
+### Graphical menu (RP2350)
+
+![The graphical menu: list of games, game information, settings during a game and splash screen](assets/GraphicalMenu.png)
+
+On RP2350 boards the menu is graphical. RP2040 boards have a text menu with the same functions and the same buttons.
+
+- The list shows the box art and details of the selected game. This requires the [metadata pack](#using-metadata); without it a QR code with the download link of the pack is shown. With **Box art in list** in the [settings menu](#settings-menu) turned off, the list uses the full width of the screen; START still shows the game information.
+- The settings, the screens opened from them, the save states and messages open in a panel. During a game, the game remains visible around and through the panel.
+- Changed settings are saved when the settings are closed, also when that is done with an entry such as *Quit game*. **UNDO** takes back the changes made since the settings were opened, and **DEFAULT** restores the default values; SELECT goes to these two buttons. A change that restarts the board asks for confirmation first.
+- The colors are selected with **Theme** in the [settings menu](#settings-menu): *Dark*, *Light* or *NES grey*.
+- The picture of the splash screen shows a game playing on the television: a title screen and a few seconds of the game, repeated for as long as the splash screen is shown.
+- A short tune is played with the splash screen, and the line under the title ends in a firework on its last chord. After that the title changes color. The menu then opens as a circle from the firework. On HDMI and DVI the tune starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune. The tune can be turned off with **Startup tune** in the settings menu.
+- With **Button clicks** in the settings menu, a short click is heard when a button is pressed in the menu. It is off by default.
 
 ## Recently played games
 
@@ -1139,7 +1174,7 @@ The list is kept in **`/recent_NES.txt`** in the root of the SD card, as plain t
 
 If a game was moved, renamed or deleted on the SD card in the meantime, the list says so instead of starting it. Use SELECT to remove such an entry.
 
-On boards **without** PSRAM, one entry can be tagged **[READY]**. That is the game whose ROM is currently written to flash, which is the one that starts without waiting for the flashing step. See [PSRAM](#psram).
+On boards **without** PSRAM, one entry can be tagged **[READY]** (RP2040) or **In flash** (RP2350). That is the game whose ROM is currently written to flash, which is the one that starts without waiting for the flashing step. See [PSRAM](#psram).
 
 ## Settings menu
 
@@ -1159,7 +1194,11 @@ running. Not every entry is available on every board or in every situation.
 | Framerate Overlay | Show the frames per second on screen, followed by the name of the color palette in use. |
 | Display Mode | HDMI or DVI output. HSTX boards only. |
 | External Audio | Route audio to the I2S/line-out output instead of HDMI. Selecting DVI as Display Mode enables this automatically, because DVI carries no audio. |
-| Menu Font Color / Menu Font Back Color | Menu colours (0-63). |
+| Theme | The colors of the menu: *Dark*, *Light* or *NES grey*. RP2350 only. |
+| Box art in list | Show the box art and details of the selected game beside the list. When turned off, the list uses the full width of the screen. On by default. RP2350 only, not available in-game. |
+| Startup tune | Play a short tune with the splash screen. On by default. RP2350 only. |
+| Button clicks | A short click when a button is pressed in the menu. Off by default. RP2350 only. |
+| Menu Font Color / Menu Font Back Color | Menu colours (0-63). RP2040 only. |
 | Fruit Jam VU Meter | Fruit Jam only. |
 | Volume | Volume of the speaker or audio jack (-63 to +23 dB). A short tune plays while it is selected. Fruit Jam, Olimex RP2040-PICO-PC and PicoPocket. |
 | Button Layout | The buttons a game uses as NES B and A. **NES** (default): Button1 and Button2. **SNES**: on a controller with four face buttons, the left and the bottom button: Y and B on a SNES controller, X and A on XInput, Square and Cross on DualShock/DualSense, y and b on a Wii Classic controller. The menu and the button combinations are not affected. NES and Genesis controllers keep their buttons. A NES Classic controller on the Wii port cannot be told apart from a Wii Classic controller; use **NES** with it. |
@@ -1168,13 +1207,18 @@ running. Not every entry is available on every board or in every situation.
 | FDS Auto Insert Disk 1 On Start | Insert disk 1 automatically at start. On by default. FDS games only. |
 | Sprite Limit (8 per line) | Draw at most 8 sprites per scanline, as the NES does. On by default. Turning it off reduces sprite flicker, but a few games rely on the limit, for example *Felix the Cat*. |
 | Overclock | Raise the CPU clock from 252 MHz to 384 MHz. Only on HSTX boards with PSRAM, and currently only needed for *Lagrange Point (JP)*. Menu only, not available in-game. |
+| System info | Show the version, the board the program was built for (its name and `HW_CONFIG` number), a QR code that links to this repository, and the available space and size of the SD card, the flash memory, the internal SRAM and, when it is fitted, PSRAM. The available flash memory is the room for a game, whether or not a game is stored there. RP2350 only. |
 | Controller Test | Show a gamepad graphic that follows the controller you last pressed a button on, plus a list of connected input sources. Useful for checking wiring and button mappings. Hold SELECT + UP for 2 seconds to exit. |
 | Enter BOOTSEL Mode | Reboot into BOOTSEL so you can flash new firmware. |
 | USB Drive Mode | Show the SD card on a computer as a USB drive, so games can be added or removed without taking the card out. See [USB drive mode](#usb-drive-mode). Menu only, not available in-game. |
+| Reboot | Restart the board. During a game the button must be pressed twice, because progress that has not been saved is lost. Not present in [pico-bootLoader](#running-under-pico-bootloader) builds, where **Return to boot loader** does the same. |
 | Return to boot loader | Go back to the emulator picker. Only present in [pico-bootLoader](#running-under-pico-bootloader) builds. |
 
 > [!NOTE]
-> Changes are only applied when you select **SAVE**. **CANCEL** discards them, **DEFAULT** restores the default values. Press SELECT to jump directly to **SAVE**.
+> In the graphical menu of RP2350 boards, changes are saved when the settings are closed, see [Graphical menu](#graphical-menu-rp2350). In the text menu of RP2040 boards, changes are only applied when you select **SAVE**. **CANCEL** discards them, **DEFAULT** restores the default values. Press SELECT to jump directly to **SAVE**.
+
+> [!NOTE]
+> On RP2350 boards the settings are grouped under headings, and three of them have a shorter name: **Palette** (NES Palette), **Insert disk 1 at start** (FDS Auto Insert Disk 1 On Start) and **Swap side automatically** (FDS Auto Swap Disk side).
 
 ## Color palettes
 
@@ -1601,7 +1645,7 @@ Mesen: https://github.com/SourMesen/Mesen2 used as basis for:
 - FDS implementation
 - NSF playback
 
-[Anthropic Claude Opus 4.6 and 4.7](https://www.anthropic.com/claude/opus) assisted with: 
+[Anthropic Claude Opus 4.6, 4.7 and 5.6](https://www.anthropic.com/claude/opus) assisted with: 
 
 - Famicom Disk System (FDS) support
 - mapper 5 (MMC5), including its expansion audio
@@ -1611,6 +1655,7 @@ Mesen: https://github.com/SourMesen/Mesen2 used as basis for:
 - mapper 69 (Sunsoft FME-7), including the YM2149 PSG audio
 - fixes in other mappers
 - NSF player support
+- the graphical menu for RP2350 boards, including the picture and the tune of the splash screen
 - general code optimisations and bug fixes
 
 

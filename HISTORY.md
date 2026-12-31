@@ -13,6 +13,20 @@ This version is built for [pico-bootLoader](https://github.com/PicoPlus-devel/pi
 - Built with Pico SDK 2.3.1. This leaves a little more memory free for games, about 0.4 KB.
 - On boards with HSTX video and no PSRAM, a progress bar is now shown while a game is written to flash, instead of a blank screen.
 
+# v0.56.1
+
+## New
+
+- Support for a PCB for the Waveshare RP2350-PiZero, designed by szuping: HDMI, sound through HDMI or the audio jack, NES and SNES controller ports, a NES Zapper, and a socket for an ESP32 module that connects Bluetooth controllers through [BlueRetro](https://github.com/darthcloud/blueretro). The PCB design is not yet available. See [PCB with Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero).
+
+## Fixes
+
+- Boards with HSTX video: with **Display Mode** set to DVI, now and then a single line could be shown shifted to the right for one frame.
+
+## Changes
+
+- **Pico Computer 3** (updated 15 November 2026): the NES and SNES controllers and the NES Zapper on the I/O header moved to other pins. See [Pico Computer 3](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3) for the new pins, and download `piconesPlus_PicoComputer3_arm.uf2` again.
+
 # v0.56
 
 ## New
