@@ -4,6 +4,27 @@
 
 **pico-infonesPlus** is a NES (Nintendo Entertainment System) emulator for Raspberry Pi Pico, Pico 2, and other RP2040/RP2350-based microcontrollers. It provides NES emulation with SD card support, an integrated menu system, and HDMI video output, enabling users to build compact, affordable retro gaming systems. Besides HDMI, LCD screens are supported, starting with the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) and the [PicoPocket handhelds](#picopocket-and-picopocket-royale).
 
+### Screenshots
+
+Boards with an RP2350 have a [graphical menu](#graphical-menu-rp2350), boards with an RP2040 have a text menu.
+
+| RP2040 | RP2350 |
+|:--:|:--:|
+| <img src="assets/screenshots/list_rp2040.png" width="400" alt="RP2040: the list of games as text, with Super Mario Bros. selected"> | <img src="assets/screenshots/list_rp2350.png" width="400" alt="RP2350: the list of games, with the box art and details of Super Mario Bros. beside it"> |
+| Game list | Game list with box art |
+| <img src="assets/screenshots/settings_rp2040.png" width="400" alt="RP2040: the settings menu during a game"> | <img src="assets/screenshots/settings_rp2350.png" width="400" alt="RP2350: the settings menu over a running game"> |
+| Settings during a game | Settings over the running game |
+| <img src="assets/screenshots/splash_rp2040.png" width="400" alt="RP2040: the splash screen with the credits"> | <img src="assets/screenshots/splash_rp2350.png" width="400" alt="RP2350: the splash screen, with a game playing on a television"> |
+| Splash screen | Splash screen |
+
+### Getting started
+
+1. **Choose a configuration.** [Possible configurations](#possible-configurations) lists the supported boards, and [Setup](#setup) describes how to build and wire them, and which file to flash.
+2. **Flash the emulator.** Download the `.uf2` for your configuration from the [Releases](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/latest) page; the table at the end of that page gives the file name for each board. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears; on an RP2040 board, the drive is named `RPI-RP2`.
+3. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT and copy the NES games to `/roms/NES`, where the file browser starts. If that folder does not exist, it starts in the root of the card. Subfolders are supported. Famicom Disk System games need a BIOS file as well; see [Famicom Disk System (FDS) Games](#famicom-disk-system-fds-games). The games are not part of this project, and holding the rights to them is the user's responsibility.
+4. **Add metadata (optional).** The metadata pack adds box art and information about the games; see [Using metadata](#using-metadata).
+5. **Play.** Insert the card, connect a controller and power on the board. In the menu, **UP** and **DOWN** choose a game, **A** starts it, **START** shows information about it, and **SELECT** opens the settings menu. During a game, **SELECT** + **START** opens the settings menu, which also has the entry to quit the game. Quit the game before switching off the board: saves are written to the SD card at that moment.
+
 ### Features
 
 - **NES Emulation** – Execute NES ROM files directly from an SD card
@@ -32,14 +53,6 @@
 | **RP2040** | ✓ | ✓ (60Hz) | ✓ (60Hz, untested) |
 
 *Note: RP2040 boards operate PAL/Dendy games at 60Hz instead of 50Hz due to hardware constraints.*
-
-### Setup Overview
-
-1. Prepare an SD card formatted as FAT32 or exFAT
-2. Transfer NES ROM files to the card. The file browser starts in `/roms/NES`, so this is the recommended location. If that folder does not exist, the browser falls back to the root of the card. Subfolders are supported.
-3. Optionally include [metadata files](#using-metadata) for game information
-4. Insert the SD card into the device
-5. Use the menu to browse, select, and play games. Save data is automatically persisted to the SD card.
 
 ### Famicom Disk System (FDS) Games
 
@@ -1081,9 +1094,13 @@ Download the metadata pack from the [releases page](https://github.com/PicoPlus-
 
 On RP2350 boards the box art, genre, year, developer, rating, number of players and size also appear beside the list of games, a moment after a game is selected. START opens a screen with the full description: UP/DOWN scrolls it by a line, LEFT/RIGHT by a page, Button2 or START starts the game and Button1 returns to the list.
 
+On RP2040 boards the information screen shows the start of the description, and SELECT opens the full text.
+
 To find the information that belongs to a game, the emulator reads the ROM and calculates its checksum. On RP2350 boards the result is kept in `/Metadata/NES/romcrc.dat` (64.5 KB), so this happens only once per game. The file can be deleted at any time; it is then created again.
 
-<img width="1920" height="1080" alt="Screenshot 2025-08-25 15-43-24" src="https://github.com/user-attachments/assets/7aa98825-e3b1-4c7a-ba13-80e04929a27d" />
+| RP2040 | RP2350 |
+|:--:|:--:|
+| <img src="assets/screenshots/info_rp2040.png" width="400" alt="RP2040: box art, genre, developer, release date, rating and size of Super Mario Bros., with the start of the description"> | <img src="assets/screenshots/info_rp2350.png" width="400" alt="RP2350: box art and details of Super Mario Bros., with a description that can be scrolled"> |
 
 ***
 
