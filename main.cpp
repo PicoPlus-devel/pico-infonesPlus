@@ -945,8 +945,9 @@ void __not_in_flash_func(InfoNES_SoundOutput)(int samples, BYTE *wave1, BYTE *wa
               - null when no expansion cart is loaded. */
         int w6 = wave6 ? *wave6++ : 0;
 
-        int raw_l = w1 * 6 + w2 * 3 + w3 * 5 + w4 * 51 + w5 * 80 + w6 * 18;
-        int raw_r = w1 * 6 + w2 * 3 + w3 * 5 + w4 * 51 + w5 * 80 + w6 * 18;
+        // The NES mixes both pulse channels (w1, w2) equally loud.
+        int raw_l = w1 * 6 + w2 * 6 + w3 * 5 + w4 * 51 + w5 * 80 + w6 * 18;
+        int raw_r = w1 * 6 + w2 * 6 + w3 * 5 + w4 * 51 + w5 * 80 + w6 * 18;
 
         dc_l += (raw_l - dc_l) >> DC_FILTER_SHIFT;
         dc_r += (raw_r - dc_r) >> DC_FILTER_SHIFT;
