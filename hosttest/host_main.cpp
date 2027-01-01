@@ -549,7 +549,7 @@ void InfoNES_SoundOutput(int samples, BYTE *w1, BYTE *w2, BYTE *w3,
     static std::vector<int16_t> buf;        // a scanline has about three
     buf.resize((size_t)samples * 2);
     for (int i = 0; i < samples; i++) {
-        const int raw = w1[i] * 6 + w2[i] * 3 + w3[i] * 5 + w4[i] * 51 + w5[i] * 80 +
+        const int raw = w1[i] * 6 + w2[i] * 6 + w3[i] * 5 + w4[i] * 51 + w5[i] * 80 +
                         (w6 ? w6[i] : 0) * 18;
         dc += (raw - dc) >> 10;
         int v = (raw - dc) * 2 * 1024 >> 8;

@@ -1803,9 +1803,11 @@ void __not_in_flash_func(ApuRenderingVrc6Saw)(int n)
 /*  Sunsoft 5B — phase-increment helpers                             */
 /*                                                                   */
 /*  Tone/noise/envelope clocks all share the same chip divisor so    */
-/*  each uses `(ApuPulseMagic << 1) / period`, matching the NES APU  */
-/*  pulse divisor. Envelope period is 16-bit; tone is 12-bit; noise  */
-/*  is 5-bit.                                                        */
+/*  each uses `(ApuPulseMagic << 1) / period`. That increment is     */
+/*  made for a 29-bit phase at CPU / (16 * period), like the NES     */
+/*  pulses. The 5B's tone is an octave lower, CPU / (32 * period),   */
+/*  so its square wave is bit 29 of the phase (a cycle of 30 bits).  */
+/*  Envelope period is 16-bit; tone is 12-bit; noise is 5-bit.       */
 /*===================================================================*/
 static void ApuS5B_UpdateToneSkip(int ch)
 {
@@ -1977,7 +1979,7 @@ void __not_in_flash_func(ApuRenderingSunsoft5B)(int n)
       BYTE noise_dis = (mixer >> (ch + 3)) & 1;
 
       ApuS5B_Index[ch] += ApuS5B_Skip[ch];
-      BYTE tone_bit  = (ApuS5B_Index[ch] >> 31) & 1;
+      BYTE tone_bit  = (ApuS5B_Index[ch] >> 29) & 1;   /* see ApuS5B_UpdateToneSkip */
       BYTE noise_bit = ApuS5B_NoiseOut;
 
       /* YM2149 channel gate: (tone | tone_disabled) AND (noise | noise_disabled).
