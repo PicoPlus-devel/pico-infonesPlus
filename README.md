@@ -1129,6 +1129,8 @@ Gameplay reads both pads directly before the NES input latch.
 
 The PS2 sockets map to players 1 and 2 and either pad can drive the menu.
 Circle selects, Cross goes back, and Triangle opens recently played games.
+During gameplay, Triangle presses NES A on one emulated frame and adds NES B
+on the next. A one-frame tap completes both steps.
 With the default Button Layout, Circle is NES A and Cross is NES B. The SNES
 layout uses Cross for NES A and Square for NES B. Controller Test shows the
 buttons using its GPIO/SNES layout. The driver reads the D-pad and digital

@@ -16,6 +16,9 @@
 #include "rom_selector.h"
 #include "menu.h"
 #include "nespad.h"
+#if ENABLE_PS2_PADS
+#include "ps2pad.h"
+#endif
 #include "wiipad.h"
 #include "FrensHelpers.h"
 #include "settings.h"
@@ -541,6 +544,11 @@ void InfoNES_PadState(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem)
             rv &= ~rapidFireMask[i];
         }
 
+#if ENABLE_PS2_PADS
+        // Apply the frame sequence to the game latch after rapid fire, so the
+        // second frame always adds B and the synthetic bits never reach hotkeys.
+        rv |= ps2pad_combo_buttons(i);
+#endif
         dst = rv;
 
         // Reboot to BOOTSEL mode for flashing (player 1 only)
@@ -1768,6 +1776,9 @@ int main()
                 menuPumpBlankFrames(180);
             }
             paceFrame(true); // reset pacing to avoid burst of frames if resetGame is true
+#if ENABLE_PS2_PADS
+            ps2pad_reset_combos();
+#endif
             InfoNES_Main(region);
 
         } while (resetGame);

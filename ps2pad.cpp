@@ -1,5 +1,6 @@
 // Native PS2 backend for the existing two-port GPIO pad interface.
 #include "nespad.h"
+#include "ps2pad.h"
 
 #include "hardware/gpio.h"
 #include "pico/time.h"
@@ -27,6 +28,12 @@ struct Port
 Port ports[2]{};
 bool readPending = false;
 
+enum class ComboPhase { Idle, AddB, Held };
+ComboPhase comboPhase[2]{};
+constexpr uint16_t triangleButton = 1u << 9; // X in the shared SNES-order state.
+constexpr uint8_t nesA = 1u << 0;
+constexpr uint8_t nesB = 1u << 1;
+
 void initOutput(uint pin)
 {
     gpio_init(pin);
@@ -53,7 +60,7 @@ uint8_t transfer(const Port &port, uint8_t command)
 // Circle/Cross are the right/bottom face buttons; Triangle/Square are top/left.
 constexpr uint16_t buttonMap[16] = {
     1u << 2, 0, 0, 1u << 3, 1u << 4, 1u << 7, 1u << 5, 1u << 6,
-    1u << 10, 1u << 11, 1u << 10, 1u << 11, 1u << 9, 1u << 8, 1u << 0, 1u << 1,
+    1u << 10, 1u << 11, 1u << 10, 1u << 11, triangleButton, 1u << 8, 1u << 0, 1u << 1,
 };
 
 void readPad(unsigned index)
@@ -132,4 +139,39 @@ void nespad_read_finish()
         if (ports[index].enabled)
             readPad(index);
     }
+}
+
+uint8_t ps2pad_combo_buttons(unsigned port)
+{
+    auto &phase = comboPhase[port];
+    if (nespad_padtype[port] == NESPAD_TYPE_UNKNOWN)
+    {
+        phase = ComboPhase::Idle;
+        return 0;
+    }
+
+    const bool triangle = nespad_states_ext[port] & triangleButton;
+    if (phase == ComboPhase::AddB)
+    {
+        // Complete the second frame even if Triangle was released after frame one.
+        phase = triangle ? ComboPhase::Held : ComboPhase::Idle;
+        return nesA | nesB;
+    }
+    if (!triangle)
+    {
+        phase = ComboPhase::Idle;
+        return 0;
+    }
+    if (phase == ComboPhase::Idle)
+    {
+        phase = ComboPhase::AddB;
+        return nesA;
+    }
+    return nesA | nesB;
+}
+
+void ps2pad_reset_combos()
+{
+    for (auto &phase : comboPhase)
+        phase = ComboPhase::Idle;
 }
