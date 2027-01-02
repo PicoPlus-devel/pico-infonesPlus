@@ -16,6 +16,9 @@
 #include "rom_selector.h"
 #include "menu.h"
 #include "nespad.h"
+#if ENABLE_PS2_PADS
+#include "ps2pad.h"
+#endif
 #include "wiipad.h"
 #include "FrensHelpers.h"
 #include "settings.h"
@@ -396,6 +399,12 @@ static bool reset = false;
 static bool resetGame = false;
 void InfoNES_PadState(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem)
 {
+#if ENABLE_PS2_PADS
+    // Sample native pads immediately before the VBlank input latch. This also
+    // runs on emulated frames that skip the rendered-frame callback.
+    nespad_read_start();
+    nespad_read_finish();
+#endif
     static constexpr int LEFT = 1 << 6;
     static constexpr int RIGHT = 1 << 7;
     static constexpr int UP = 1 << 4;
@@ -482,6 +491,11 @@ void InfoNES_PadState(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem)
                 (gp.buttons & io::GamePadState::Button::Y ? B : 0);
         }
 #if NES_PIN_CLK != -1
+#if ENABLE_PS2_PADS
+        // Each PS2 socket stays assigned to its player even with USB attached.
+        v |= nespadGameBits(i, false);
+        g |= nespadGameBits(i, snesLayout);
+#else
         // When USB controller is connected both NES ports act as controller 2
         if (usbConnected)
         {
@@ -496,6 +510,7 @@ void InfoNES_PadState(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem)
             v |= nespadGameBits(i, false);
             g |= nespadGameBits(i, snesLayout);
         }
+#endif
 #endif
 
 // When USB controller is connected  wiipad acts as controller 2
@@ -529,6 +544,11 @@ void InfoNES_PadState(DWORD *pdwPad1, DWORD *pdwPad2, DWORD *pdwSystem)
             rv &= ~rapidFireMask[i];
         }
 
+#if ENABLE_PS2_PADS
+        // Apply the frame sequence to the game latch after rapid fire, so the
+        // second frame always adds B and the synthetic bits never reach hotkeys.
+        rv |= ps2pad_combo_buttons(i);
+#endif
         dst = rv;
 
         // Reboot to BOOTSEL mode for flashing (player 1 only)
@@ -1088,13 +1108,13 @@ int InfoNES_LoadFrame()
         if (nsfUpdatePlayback())
             resetGame = true;
     }
-#if NES_PIN_CLK != -1
+#if NES_PIN_CLK != -1 && !ENABLE_PS2_PADS
     nespad_read_start();
 #endif
     auto count = Frens::Video::frameCount();
     long onOff = hw_divider_s32_quotient_inlined(count, 60) & 1;
     Frens::blinkLed(onOff);
-#if NES_PIN_CLK != -1
+#if NES_PIN_CLK != -1 && !ENABLE_PS2_PADS
     nespad_read_finish(); // Sets global nespad_state var
 #endif
     zapperPoll();    // Latch "Zapper present" on port 2 (+ optional debug trace)
@@ -1756,6 +1776,9 @@ int main()
                 menuPumpBlankFrames(180);
             }
             paceFrame(true); // reset pacing to avoid burst of frames if resetGame is true
+#if ENABLE_PS2_PADS
+            ps2pad_reset_combos();
+#endif
             InfoNES_Main(region);
 
         } while (resetGame);
