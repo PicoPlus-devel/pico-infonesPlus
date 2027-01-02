@@ -1104,6 +1104,38 @@ To find the information that belongs to a game, the emulator reads the ROM and c
 
 ***
 
+# Native PlayStation controller ports
+
+Enable `-DENABLE_PS2_PADS=ON` with `-DHW_CONFIG=2` for a Pico with the
+Adafruit DVI/SD breakouts, or `-DHW_CONFIG=7` for the bare Waveshare
+RP2350-PiZero. The PS2 build uses the GPIO controller pins in place of the
+NES/SNES ports.
+
+| BB-PSC JP1 | Signal | Pico Port 1 | Pico Port 2 | PiZero Port 1 | PiZero Port 2 |
+| --- | --- | --- | --- | --- | --- |
+| 1 (square pad) | DATA | GP7 | GP10 | GP6 (J5 pin 31) | GP12 (J5 pin 21) |
+| 2 | CMD | GP9 | GP9 | GP10 (J5 pin 23) | GP10 (J5 pin 23) |
+| 4 | Ground | GND | GND | J5 pin 20 | J5 pin 20 |
+| 5 | Logic power | 3V3 OUT | 3V3 OUT | 3V3 (J5 pin 17) | 3V3 (J5 pin 17) |
+| 6 | ATT | GP8 | GP11 | GP9 (J5 pin 32) | GP11 (J5 pin 19) |
+| 7 | CLK | GP6 | GP6 | GP5 (J5 pin 10) | GP5 (J5 pin 10) |
+
+Put a **2.2 kΩ pull-up to 3.3 V on each DATA line**. Leave JP1 pins 3, 8
+and 9 open. The driver uses a nominal 250 kHz bus clock with a 20 µs gap
+between bytes. With this timing, a generic pad on a Pico W completed digital
+reads in 250 µs on average, with no invalid replies in 5,000 polls at 1 kHz.
+Gameplay reads both pads directly before the NES input latch.
+[Cytron wiring diagram](https://static.cytron.io/image/tutorial/maker-mini-sumo-with-ps2-controller/maker-mini-sumo-with-ps2.png) · [Waveshare header schematic](https://files.waveshare.com/wiki/RP2350-PiZero/RP2350-PiZero.pdf)
+
+The PS2 sockets map to players 1 and 2 and either pad can drive the menu.
+Circle selects, Cross goes back, and Triangle opens recently played games.
+With the default Button Layout, Circle is NES A and Cross is NES B. The SNES
+layout uses Cross for NES A and Square for NES B. Controller Test shows the
+buttons using its GPIO/SNES layout. The driver reads the D-pad and digital
+buttons in both digital and analog controller modes.
+
+***
+
 # Gamepad and keyboard usage
 
 |     | (S)NES | Genesis | XInput | DualShock/DualSense | Wii Classic |

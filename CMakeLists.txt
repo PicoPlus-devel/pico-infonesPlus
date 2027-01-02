@@ -53,6 +53,20 @@ endif()
 
 include("pico_shared/BoardConfigs.cmake")
 
+option(ENABLE_PS2_PADS "Use native PlayStation pads on the two GPIO controller ports" OFF)
+if(ENABLE_PS2_PADS)
+    if(HW_CONFIG EQUAL 2)
+        set(ps2_gpio_pins 6 7 8 9 10 11)
+    elseif(HW_CONFIG EQUAL 7)
+        set(ps2_gpio_pins 5 6 9 10 12 11)
+    else()
+        message(FATAL_ERROR "ENABLE_PS2_PADS requires HW_CONFIG=2 or HW_CONFIG=7")
+    endif()
+    if(NOT "${NES_CLK};${NES_DATA};${NES_LAT};${NES_CLK_1};${NES_DATA_1};${NES_LAT_1}" STREQUAL "${ps2_gpio_pins}")
+        message(FATAL_ERROR "ENABLE_PS2_PADS requires the default controller pins for HW_CONFIG=${HW_CONFIG}")
+    endif()
+endif()
+
 if(NOT PICO_BOARD)
     set(PICO_BOARD pico2 CACHE STRING "Board type")
     message("PICO_BOARD not set, using default: ${PICO_BOARD}")
@@ -245,6 +259,7 @@ target_compile_options(${projectname} PRIVATE
 # Project compile definitions (board pins, features, etc.)
 # ---------------------------------------------------------------------------
 target_compile_definitions(${projectname} PRIVATE
+    ENABLE_PS2_PADS=$<BOOL:${ENABLE_PS2_PADS}>
     DVICONFIG=${DVICONFIG}
     SDCARD_PIN_CS=${SD_CS}
     SDCARD_PIN_SCK=${SD_SCK}
@@ -427,6 +442,19 @@ add_subdirectory(pico_lib/dvi)
 add_subdirectory(pico_lib/util)
 set(FRENS_GFX_MENU 1) # the graphical menu, on the RP2350 (pico_shared/menu_gfx.h)
 add_subdirectory(pico_shared)
+if(ENABLE_PIO_USB EQUAL 1 AND PICO_PLATFORM MATCHES "^rp2350")
+    # The pinned shared PIO USB frame code uses printf without including stdio.h.
+    set_property(SOURCE pico_shared/pio_usb_frame.c APPEND PROPERTY COMPILE_OPTIONS -include stdio.h)
+endif()
+if(ENABLE_PS2_PADS)
+    # Use the existing GPIO-pad interface so menus and controller diagnostics
+    # can consume PS2 input through the same path as NES and SNES input.
+    get_target_property(shared_sources pico_shared INTERFACE_SOURCES)
+    list(FILTER shared_sources EXCLUDE REGEX "(^|/)nespad[.]cpp$")
+    set_property(TARGET pico_shared PROPERTY INTERFACE_SOURCES "${shared_sources}")
+    target_compile_definitions(${projectname} PRIVATE PS2_CMD_PIN=${NES_CLK_1})
+    target_sources(${projectname} PRIVATE ps2pad.cpp)
+endif()
 add_subdirectory(tusb_xinput xinput_host)
 
 target_link_options(${projectname} PRIVATE -Xlinker --print-memory-usage --data-sections)
